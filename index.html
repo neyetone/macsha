@@ -3,316 +3,422 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
-<title>鹰眼通 · 组合过滤剥离器 v2.8</title>
+<title>鹰眼通 · AI剥离器杀号系统 v3.1</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600;800&display=swap" rel="stylesheet">
 <style>
     :root {
-        --primary: #1D4ED8;
-        --primary-deep: #172554;
-        --primary-mid: #1E3A8A;
-        --accent: #B45309;
-        --accent-bg: #FFFBEB;
-        --accent-line: #FDE68A;
-        --success: #0F766E; 
-        --danger: #BE123C;  
-        --bg: #F7F7F5;
-        --card: #FFFFFF;
-        --line: #EAEAEA;
-        --line-strong: #D4D4D4;
-        --text: #1A1A1A;
-        --text-2: #4B5563;
-        --dim: #6B7280;
-        --cyan: #38BDF8;
-        --tg-blue: #229ED9;
+        --bg-0: #050810;
+        --bg-1: #0A0F1E;
+        --bg-2: #0F172A;
+        --glass: rgba(15, 25, 45, 0.72);
+        --glass-2: rgba(20, 32, 58, 0.55);
+        --line: rgba(0, 229, 255, 0.14);
+        --line-strong: rgba(0, 229, 255, 0.35);
+        --cyan: #00E5FF;
+        --cyan-2: #3B82F6;
+        --neon: #00FF88;
+        --orange: #FF6B35;
+        --amber: #FCD34D;
+        --red: #FF3B5C;
+        --text: #E8F4FF;
+        --text-2: #9FB4CC;
+        --dim: #5A6B82;
+        --mono: "JetBrains Mono", "SF Mono", "Roboto Mono", monospace;
+        --nav-h: 62px;
     }
 
     * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
 
-    body {
-        background-color: var(--bg);
+    html, body {
+        background: var(--bg-0);
         color: var(--text);
         font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", sans-serif;
         min-height: 100vh;
+        user-select: none;
+        overflow-x: hidden;
+    }
+
+    body::before {
+        content: '';
+        position: fixed; inset: 0;
+        background-image:
+            linear-gradient(rgba(0,229,255,0.045) 1px, transparent 1px),
+            linear-gradient(90deg, rgba(0,229,255,0.045) 1px, transparent 1px);
+        background-size: 32px 32px;
+        pointer-events: none;
+        z-index: 0;
+    }
+    body::after {
+        content: '';
+        position: fixed; inset: 0;
+        background: radial-gradient(ellipse at 50% 0%, rgba(0,229,255,0.10), transparent 55%),
+                    radial-gradient(ellipse at 50% 100%, rgba(59,130,246,0.10), transparent 55%),
+                    radial-gradient(ellipse at 50% 50%, transparent 40%, rgba(0,0,0,0.55) 100%);
+        pointer-events: none;
+        z-index: 0;
+    }
+
+    body {
         display: flex;
         justify-content: center;
-        align-items: center;
-        padding: 15px;
-        user-select: none;
+        align-items: flex-start;
+        padding: 14px 14px calc(var(--nav-h) + 20px);
+        position: relative;
     }
 
     .terminal-container {
         width: 100%;
         max-width: 480px;
-        background: var(--card);
-        border-radius: 24px;
-        box-shadow: 0 1px 3px rgba(0,0,0,0.04), 0 12px 40px -12px rgba(0,0,0,0.08);
+        background: linear-gradient(180deg, rgba(10,15,30,0.92) 0%, rgba(5,8,16,0.96) 100%);
+        border: 1px solid var(--line);
+        border-radius: 22px;
+        box-shadow:
+            0 0 0 1px rgba(0,229,255,0.06),
+            0 0 40px -8px rgba(0,229,255,0.25),
+            0 30px 80px -30px rgba(0,0,0,0.9);
         overflow: hidden;
         position: relative;
+        z-index: 1;
+        animation: riseIn 0.6s cubic-bezier(0.2, 0.8, 0.2, 1);
+    }
+    @keyframes riseIn {
+        from { opacity: 0; transform: translateY(18px); }
+        to { opacity: 1; transform: translateY(0); }
     }
 
+    .terminal-container::before {
+        content: '';
+        position: absolute; left: 0; right: 0; top: 0;
+        height: 2px;
+        background: linear-gradient(90deg, transparent, var(--cyan), transparent);
+        box-shadow: 0 0 12px var(--cyan);
+        animation: scanLine 4s ease-in-out infinite;
+        z-index: 5;
+    }
+    @keyframes scanLine {
+        0% { top: 0; opacity: 0; }
+        20% { opacity: 1; }
+        80% { opacity: 1; }
+        100% { top: 100%; opacity: 0; }
+    }
+
+    /* ===== 顶栏 ===== */
     .topbar {
-        padding: 16px 20px;
+        padding: 16px 18px;
         display: flex;
         justify-content: space-between;
         align-items: center;
         border-bottom: 1px solid var(--line);
-        background: var(--card);
+        background: linear-gradient(180deg, rgba(0,229,255,0.04), transparent);
+        position: relative;
+        z-index: 2;
     }
-    .brand { font-size: 17px; font-weight: 900; letter-spacing: 0.5px; display: flex; align-items: center; gap: 8px; }
-    .brand .main-name { color: var(--primary-deep); }
+    .brand { display: flex; align-items: center; gap: 10px; }
+    .brand-hex {
+        width: 26px; height: 26px;
+        display: flex; align-items: center; justify-content: center;
+        color: var(--cyan);
+        filter: drop-shadow(0 0 6px rgba(0,229,255,0.7));
+        animation: hexPulse 3s ease-in-out infinite;
+    }
+    @keyframes hexPulse {
+        0%, 100% { filter: drop-shadow(0 0 6px rgba(0,229,255,0.7)); }
+        50% { filter: drop-shadow(0 0 12px rgba(0,229,255,1)); }
+    }
+    .brand .main-name {
+        font-size: 16px; font-weight: 900; letter-spacing: 1px;
+        color: var(--text);
+        text-shadow: 0 0 12px rgba(0,229,255,0.35);
+    }
     .brand .sub-name {
-        font-size: 11px; color: var(--primary);
-        font-family: "SF Mono", "JetBrains Mono", monospace;
-        border: 1px solid rgba(29,78,216,0.15);
+        font-size: 10px; color: var(--cyan);
+        font-family: var(--mono);
+        border: 1px solid var(--line-strong);
         padding: 2px 7px; border-radius: 5px;
-        background: rgba(29,78,216,0.05);
-        letter-spacing: 0.5px;
+        background: rgba(0,229,255,0.08);
+        letter-spacing: 0.8px;
+        box-shadow: inset 0 0 8px rgba(0,229,255,0.15);
     }
     .status-indicator {
         display: flex; align-items: center; gap: 6px;
-        font-size: 11px; color: var(--dim);
-        font-family: "SF Mono", monospace;
+        font-size: 10px; color: var(--neon);
+        font-family: var(--mono);
+        letter-spacing: 1px;
     }
     .status-indicator::before {
         content: '';
         width: 6px; height: 6px; border-radius: 50%;
-        background: var(--success);
-        box-shadow: 0 0 0 3px rgba(5,150,105,0.15);
-        animation: statusPulse 2.5s ease-in-out infinite;
+        background: var(--neon);
+        box-shadow: 0 0 10px var(--neon), 0 0 0 3px rgba(0,255,136,0.15);
+        animation: statusPulse 2s ease-in-out infinite;
     }
     @keyframes statusPulse {
-        0%, 100% { box-shadow: 0 0 0 3px rgba(5,150,105,0.15); }
-        50% { box-shadow: 0 0 0 5px rgba(5,150,105,0.05); }
+        0%, 100% { box-shadow: 0 0 10px var(--neon), 0 0 0 3px rgba(0,255,136,0.15); }
+        50% { box-shadow: 0 0 14px var(--neon), 0 0 0 5px rgba(0,255,136,0.05); }
     }
 
+    /* ===== Tab 页 ===== */
+    .tab-page { display: none; }
+    .tab-page.active { display: block; animation: fadeIn 0.25s ease; }
+    @keyframes fadeIn {
+        from { opacity: 0; transform: translateY(6px); }
+        to { opacity: 1; transform: translateY(0); }
+    }
+
+    /* ===== 开奖信息条 ===== */
     .draw-section {
-        padding: 14px 20px 16px;
-        background: #FAFAF8;
+        padding: 14px 18px 16px;
+        background: linear-gradient(180deg, rgba(0,229,255,0.03), rgba(0,0,0,0.15));
         border-bottom: 1px solid var(--line);
+        position: relative;
     }
     .draw-info {
-        display: flex;
-        justify-content: space-between;
-        align-items: baseline;
-        margin-bottom: 10px;
+        display: flex; justify-content: space-between; align-items: baseline;
+        margin-bottom: 12px;
     }
     .draw-period {
-        font-size: 13px; font-weight: 700;
-        color: var(--primary-deep);
-        font-family: "SF Mono", monospace;
-        letter-spacing: 0.3px;
+        font-size: 12px; font-weight: 800;
+        color: var(--cyan);
+        font-family: var(--mono);
+        letter-spacing: 0.5px;
+        text-shadow: 0 0 10px rgba(0,229,255,0.4);
     }
     .draw-date {
-        font-size: 11px; color: var(--dim);
-        font-family: "SF Mono", monospace;
+        font-size: 10px; color: var(--dim);
+        font-family: var(--mono);
+        letter-spacing: 0.5px;
     }
     .draw-balls {
-        display: flex;
-        justify-content: center;
-        align-items: center;
-        gap: 5px;
-        flex-wrap: wrap;
+        display: flex; justify-content: center; align-items: center;
+        gap: 6px; flex-wrap: wrap;
     }
 
     .ball-3d {
-        width: 30px; height: 30px; border-radius: 50%;
+        width: 32px; height: 32px; border-radius: 50%;
         display: flex; justify-content: center; align-items: center;
         font-size: 13px; font-weight: 900;
-        font-family: "SF Mono", monospace;
+        font-family: var(--mono);
         color: #fff;
-        box-shadow: inset -2px -2px 6px rgba(0,0,0,0.55), inset 2px 2px 4px rgba(255,255,255,0.35), 0 2px 4px rgba(0,0,0,0.15);
+        box-shadow:
+            inset -2px -2px 6px rgba(0,0,0,0.65),
+            inset 2px 2px 5px rgba(255,255,255,0.35),
+            0 0 12px rgba(0,229,255,0.25),
+            0 2px 4px rgba(0,0,0,0.4);
         position: relative;
-        text-shadow: 1px 1px 2px rgba(0,0,0,0.55);
+        text-shadow: 1px 1px 2px rgba(0,0,0,0.7);
         flex-shrink: 0;
+        transition: transform 0.2s;
     }
+    .ball-3d:hover { transform: translateY(-2px) scale(1.05); }
     .ball-3d::after {
         content: ''; position: absolute; top: 15%; left: 20%;
-        width: 25%; height: 25%; border-radius: 50%;
-        background: rgba(255,255,255,0.55); filter: blur(1.5px);
+        width: 26%; height: 26%; border-radius: 50%;
+        background: rgba(255,255,255,0.6); filter: blur(1.5px);
     }
-    .wave-red { background: radial-gradient(circle at 30% 30%, #ff7b7b, #b90000); }
-    .wave-blue { background: radial-gradient(circle at 30% 30%, #7bb3ff, #0033cc); }
-    .wave-green { background: radial-gradient(circle at 30% 30%, #6ee7b7, #007733); }
+    .wave-red { background: radial-gradient(circle at 30% 30%, #ff6b8a, #a80020); }
+    .wave-blue { background: radial-gradient(circle at 30% 30%, #6bb3ff, #0033aa); }
+    .wave-green { background: radial-gradient(circle at 30% 30%, #6bffb0, #007733); }
     .ball-3d.special {
-        width: 34px; height: 34px; font-size: 14px;
-        box-shadow: inset -2px -2px 6px rgba(0,0,0,0.55), inset 2px 2px 4px rgba(255,255,255,0.35), 0 0 8px rgba(180, 83, 9, 0.45);
-        border: 1.5px solid var(--accent);
-        margin-left: 4px;
+        width: 36px; height: 36px; font-size: 14px;
+        border: 1.5px solid var(--amber);
+        box-shadow:
+            inset -2px -2px 6px rgba(0,0,0,0.65),
+            inset 2px 2px 5px rgba(255,255,255,0.35),
+            0 0 16px rgba(252,211,77,0.6),
+            0 2px 4px rgba(0,0,0,0.4);
+        margin-left: 5px;
     }
-    .plus-sign { color: var(--dim); font-size: 15px; font-weight: 700; margin: 0 2px; opacity: 0.6;}
+    .plus-sign {
+        color: var(--cyan); font-size: 15px; font-weight: 900;
+        margin: 0 2px; opacity: 0.7;
+        text-shadow: 0 0 8px var(--cyan);
+    }
 
+    /* ===== 配置行 ===== */
     .config-row {
-        display: flex;
-        gap: 8px;
+        display: flex; gap: 8px;
         padding: 14px 16px 10px;
-        background: var(--card);
     }
-    .config-pill {
-        flex: 1;
-        position: relative;
-        min-width: 0;
-    }
+    .config-pill { flex: 1; position: relative; min-width: 0; }
     .config-select {
         width: 100%;
-        background: #F5F5F3;
-        border: 1px solid transparent;
+        background: rgba(0,229,255,0.05);
+        border: 1px solid var(--line);
         color: var(--text);
-        font-size: 12px;
-        font-weight: 600;
-        padding: 9px 24px 9px 12px;
+        font-size: 12px; font-weight: 700;
+        padding: 9px 24px 9px 11px;
         border-radius: 10px;
         outline: none;
-        font-family: inherit;
+        font-family: var(--mono);
         cursor: pointer;
-        -webkit-appearance: none;
-        appearance: none;
-        transition: border-color 0.2s, background 0.2s;
+        -webkit-appearance: none; appearance: none;
+        transition: all 0.2s;
         text-overflow: ellipsis;
     }
-    .config-select:focus { border-color: var(--primary); background: #fff; }
+    .config-select:hover { border-color: var(--line-strong); background: rgba(0,229,255,0.09); }
+    .config-select:focus {
+        border-color: var(--cyan);
+        box-shadow: 0 0 0 3px rgba(0,229,255,0.12), 0 0 14px rgba(0,229,255,0.25);
+    }
     .config-pill::after {
         content: '';
-        position: absolute;
-        right: 11px; top: 50%;
+        position: absolute; right: 11px; top: 50%;
         transform: translateY(-30%) rotate(45deg);
         width: 5px; height: 5px;
-        border-right: 1.5px solid var(--dim);
-        border-bottom: 1.5px solid var(--dim);
+        border-right: 1.5px solid var(--cyan);
+        border-bottom: 1.5px solid var(--cyan);
         pointer-events: none;
+        opacity: 0.7;
     }
     .lock-tag {
         position: absolute;
         top: -5px; right: -4px;
-        font-size: 10px;
-        background: var(--accent);
+        font-size: 9px;
+        background: var(--orange);
         color: #fff;
         padding: 1px 5px;
         border-radius: 6px;
         cursor: pointer;
-        font-weight: 700;
+        font-weight: 900;
         display: none;
         z-index: 2;
-        line-height: 1.4;
+        line-height: 1.5;
+        box-shadow: 0 0 10px rgba(255,107,53,0.6);
     }
 
-    /* ===== 预测卡数量选择 ===== */
+    /* ===== 预测卡数量 ===== */
     .cardcount-row {
-        display: flex;
-        align-items: center;
-        gap: 10px;
+        display: flex; align-items: center; gap: 10px;
         padding: 0 16px 12px;
-        background: var(--card);
     }
     .cc-label {
-        font-size: 11px; font-weight: 800; color: var(--text-2);
-        white-space: nowrap; letter-spacing: 0.3px;
+        font-size: 10px; font-weight: 800; color: var(--text-2);
+        white-space: nowrap; letter-spacing: 0.5px;
+        font-family: var(--mono);
     }
-    .cc-pills { display: flex; gap: 6px; flex: 1; }
+    .cc-pills { display: flex; gap: 5px; flex: 1; }
     .cc-pill {
         flex: 1;
         padding: 7px 0;
-        border-radius: 9px;
+        border-radius: 8px;
         border: 1px solid var(--line);
-        background: #F5F5F3;
+        background: rgba(0,229,255,0.03);
         color: var(--text-2);
-        font-size: 12px;
-        font-weight: 800;
-        font-family: "SF Mono", monospace;
+        font-size: 12px; font-weight: 800;
+        font-family: var(--mono);
         cursor: pointer;
         transition: all .15s;
         line-height: 1;
     }
-    .cc-pill:hover { background: #EDEDEA; }
+    .cc-pill:hover { background: rgba(0,229,255,0.08); border-color: var(--line-strong); }
     .cc-pill.active {
-        background: var(--primary-deep);
-        color: #fff;
-        border-color: var(--primary-deep);
-        box-shadow: 0 3px 10px -4px rgba(23,37,84,.6);
+        background: linear-gradient(135deg, var(--cyan), var(--cyan-2));
+        color: #001018;
+        border-color: var(--cyan);
+        box-shadow: 0 0 14px rgba(0,229,255,0.5), inset 0 1px 0 rgba(255,255,255,0.4);
     }
 
+    /* ===== 操作按钮 ===== */
     .action-row {
-        display: flex;
-        gap: 8px;
+        display: flex; gap: 8px;
         padding: 0 16px 16px;
     }
     .btn-execute {
         flex: 2;
-        display: flex;
-        align-items: center;
-        justify-content: center;
-        gap: 8px;
+        display: flex; align-items: center; justify-content: center; gap: 8px;
         padding: 13px;
-        background: var(--primary-deep);
-        color: #fff;
+        background: linear-gradient(135deg, var(--cyan) 0%, var(--cyan-2) 100%);
+        color: #001018;
         border: none;
         border-radius: 12px;
-        font-size: 14px;
-        font-weight: 800;
+        font-size: 14px; font-weight: 900;
         letter-spacing: 1px;
         cursor: pointer;
-        transition: transform 0.15s ease, box-shadow 0.15s ease, background 0.2s;
-        box-shadow: 0 4px 14px -4px rgba(23,37,84,0.5);
+        transition: all 0.15s;
+        box-shadow: 0 0 20px rgba(0,229,255,0.35), inset 0 1px 0 rgba(255,255,255,0.4);
         font-family: inherit;
+        position: relative;
+        overflow: hidden;
     }
-    .btn-execute:hover { background: var(--primary-mid); }
-    .btn-execute:active { transform: scale(0.97); box-shadow: 0 1px 6px -2px rgba(23,37,84,0.5); }
-    .btn-execute:disabled { opacity: 0.7; cursor: wait; }
-    .btn-execute .arrow { font-size: 15px; opacity: 0.7; transition: transform 0.2s; }
-    .btn-execute:hover .arrow { transform: translateX(2px); }
+    .btn-execute::before {
+        content: '';
+        position: absolute; inset: 0;
+        background: linear-gradient(90deg, transparent, rgba(255,255,255,0.3), transparent);
+        transform: translateX(-100%);
+        animation: btnShine 3s ease-in-out infinite;
+    }
+    @keyframes btnShine {
+        0%, 60% { transform: translateX(-100%); }
+        100% { transform: translateX(100%); }
+    }
+    .btn-execute:hover { transform: translateY(-1px); box-shadow: 0 0 28px rgba(0,229,255,0.6); }
+    .btn-execute:active { transform: scale(0.97); }
+    .btn-execute:disabled { opacity: 0.5; cursor: wait; }
+    .btn-execute .arrow { font-size: 15px; transition: transform 0.2s; }
+    .btn-execute:hover .arrow { transform: translateX(3px); }
 
     .btn-copy {
         flex: 1;
-        display: flex;
-        align-items: center;
-        justify-content: center;
-        gap: 4px;
+        display: flex; align-items: center; justify-content: center; gap: 4px;
         padding: 13px;
-        background: #EFF6FF;
-        color: var(--primary);
-        border: 1px solid rgba(29,78,216,0.15);
+        background: rgba(0,229,255,0.08);
+        color: var(--cyan);
+        border: 1px solid var(--line-strong);
         border-radius: 12px;
-        font-size: 13px;
-        font-weight: 800;
+        font-size: 12px; font-weight: 800;
         cursor: pointer;
         transition: all 0.2s;
         font-family: inherit;
-        align-items: center;
         line-height: 1;
     }
-    .btn-copy:hover { background: #DBEAFE; }
+    .btn-copy:hover {
+        background: rgba(0,229,255,0.16);
+        box-shadow: 0 0 16px rgba(0,229,255,0.3);
+    }
     .btn-copy:active { transform: scale(0.97); }
-    .btn-copy .icon { font-size: 14px; margin-bottom: 1px;}
+    .btn-copy .icon { font-size: 14px; }
 
+    /* ===== 主预测卡 ===== */
     .conclusion-card {
         position: relative;
         margin: 0 16px 12px;
         padding: 18px 20px 16px;
-        border-radius: 20px;
-        background: linear-gradient(135deg, #1E1E1E 0%, #0A0A0A 100%);
-        color: #fff;
+        border-radius: 18px;
+        background:
+            radial-gradient(circle at 85% 10%, rgba(0,229,255,0.15), transparent 55%),
+            linear-gradient(135deg, rgba(12,20,40,0.95) 0%, rgba(5,8,16,0.98) 100%);
+        color: var(--text);
         overflow: hidden;
-        box-shadow: 0 12px 32px -12px rgba(0, 0, 0, 0.7), inset 0 1px 0 rgba(255,255,255,0.06);
-        border: 1px solid rgba(255,255,255,0.05);
+        box-shadow:
+            0 0 0 1px rgba(0,229,255,0.18),
+            0 0 30px -8px rgba(0,229,255,0.35),
+            0 16px 40px -16px rgba(0,0,0,0.8),
+            inset 0 1px 0 rgba(255,255,255,0.05);
+        border: 1px solid var(--line);
     }
     .conclusion-card::before {
         content: '';
         position: absolute; inset: 0;
-        background: radial-gradient(circle at 85% 10%, rgba(56,189,248,0.12), transparent 60%);
+        background: linear-gradient(180deg, rgba(0,229,255,0.05), transparent 40%);
         pointer-events: none;
     }
+
     .conc-radar {
         position: absolute; top: 16px; right: 16px;
-        width: 56px; height: 56px;
+        width: 60px; height: 60px;
         border-radius: 50%;
-        border: 1.5px solid rgba(56,189,248,0.35);
-        background: radial-gradient(circle, rgba(56,189,248,0.08) 0%, rgba(56,189,248,0.0) 75%);
+        border: 1.5px solid rgba(0,229,255,0.4);
+        background: radial-gradient(circle, rgba(0,229,255,0.10) 0%, rgba(0,229,255,0.0) 75%);
         overflow: hidden;
         z-index: 1;
+        box-shadow: 0 0 16px rgba(0,229,255,0.25);
     }
-    .conc-radar::before { content: ''; position: absolute; inset: 11px; border-radius: 50%; border: 1px dashed rgba(56,189,248,0.2); }
-    .conc-radar::after { content: ''; position: absolute; inset: 21px; border-radius: 50%; border: 1px solid rgba(56,189,248,0.15); }
+    .conc-radar::before { content: ''; position: absolute; inset: 11px; border-radius: 50%; border: 1px dashed rgba(0,229,255,0.25); }
+    .conc-radar::after { content: ''; position: absolute; inset: 21px; border-radius: 50%; border: 1px solid rgba(0,229,255,0.2); }
     .conc-radar-sweep {
         position: absolute; inset: 0; border-radius: 50%;
-        background: conic-gradient(from 0deg, rgba(56,189,248,0) 0deg, rgba(56,189,248,0) 250deg, rgba(56,189,248,0.85) 360deg);
+        background: conic-gradient(from 0deg, rgba(0,229,255,0) 0deg, rgba(0,229,255,0) 250deg, rgba(0,229,255,0.9) 360deg);
         animation: radarRotate 2.2s linear infinite;
     }
     .conc-radar-dot {
@@ -320,137 +426,183 @@
         width: 5px; height: 5px;
         background: var(--cyan); border-radius: 50%;
         transform: translate(-50%, -50%);
-        box-shadow: 0 0 8px var(--cyan);
+        box-shadow: 0 0 10px var(--cyan);
         animation: radarPulseCyan 1.6s ease-in-out infinite;
         z-index: 2;
     }
     .conc-radar-blip {
         position: absolute; width: 3px; height: 3px;
         background: var(--cyan); border-radius: 50%;
-        box-shadow: 0 0 4px var(--cyan);
+        box-shadow: 0 0 6px var(--cyan);
         z-index: 1;
     }
     .conc-radar-blip.b1 { top: 26%; left: 62%; animation: blip 2.2s ease-in-out infinite; }
     .conc-radar-blip.b2 { top: 66%; left: 36%; animation: blip 2.2s ease-in-out 1s infinite; }
     @keyframes radarRotate { to { transform: rotate(360deg); } }
-    @keyframes radarPulseCyan { 0%, 100% { opacity: 1; box-shadow: 0 0 8px var(--cyan); } 50% { opacity: 0.35; box-shadow: 0 0 14px var(--cyan); } }
-    @keyframes blip { 0%, 100% { opacity: 0; transform: scale(0.5); } 30%, 70% { opacity: 1; transform: scale(1); } }
+    @keyframes radarPulseCyan {
+        0%, 100% { opacity: 1; box-shadow: 0 0 10px var(--cyan); }
+        50% { opacity: 0.35; box-shadow: 0 0 16px var(--cyan); }
+    }
+    @keyframes blip {
+        0%, 100% { opacity: 0; transform: scale(0.5); }
+        30%, 70% { opacity: 1; transform: scale(1); }
+    }
 
     .conc-content { position: relative; z-index: 2; }
     .conc-label {
-        font-size: 11px; opacity: 0.7; letter-spacing: 1px;
-        font-weight: 600; margin-bottom: 10px;
+        font-size: 10px; color: var(--text-2);
+        letter-spacing: 1.2px; font-weight: 700;
+        margin-bottom: 10px;
         display: flex; align-items: center; gap: 6px;
+        font-family: var(--mono);
+        text-transform: uppercase;
     }
     .conc-label .dot {
         width: 5px; height: 5px;
         background: var(--cyan); border-radius: 50%;
-        box-shadow: 0 0 6px var(--cyan);
+        box-shadow: 0 0 8px var(--cyan);
         animation: radarPulseCyan 1.6s ease-in-out infinite;
         flex-shrink: 0;
     }
     .conc-value {
-        font-family: "SF Mono", "JetBrains Mono", monospace;
-        font-size: 26px; font-weight: 900;
-        letter-spacing: -0.5px; line-height: 1.15; margin-bottom: 12px;
-        word-break: break-all; padding-right: 70px; min-height: 32px;
-        text-shadow: 0 2px 10px rgba(255,255,255,0.1);
+        font-family: var(--mono);
+        font-size: 28px; font-weight: 800;
+        letter-spacing: -0.5px; line-height: 1.15;
+        margin-bottom: 12px;
+        word-break: break-all;
+        padding-right: 72px;
+        min-height: 34px;
+        color: var(--text);
+        text-shadow: 0 0 20px rgba(0,229,255,0.5);
     }
     .conc-value.locked { font-size: 20px; opacity: 0.5; letter-spacing: 4px; }
     .conc-meta {
-        display: flex; gap: 18px; font-size: 12px; opacity: 0.85;
-        font-family: "SF Mono", monospace; margin-bottom: 8px;
+        display: flex; gap: 18px;
+        font-size: 11px; color: var(--text-2);
+        font-family: var(--mono);
+        margin-bottom: 8px;
     }
-    .conc-meta b { color: var(--cyan); font-weight: 800; font-size: 13px; text-shadow: 0 0 8px rgba(56,189,248,0.3); }
+    .conc-meta b {
+        color: var(--cyan); font-weight: 800; font-size: 14px;
+        text-shadow: 0 0 10px rgba(0,229,255,0.5);
+    }
     .conc-extra {
         display: flex; gap: 14px; flex-wrap: wrap;
-        font-size: 11px; opacity: 0.85;
-        font-family: "SF Mono", monospace;
+        font-size: 10px; color: var(--text-2);
+        font-family: var(--mono);
         margin-bottom: 12px;
     }
     .conc-extra b { color: var(--cyan); font-weight: 800; font-size: 12px; }
-    .conc-tags { display: flex; flex-wrap: wrap; gap: 6px; padding-right: 70px; }
+    .conc-tags { display: flex; flex-wrap: wrap; gap: 6px; padding-right: 72px; }
     .conc-tag {
-        font-size: 11px; padding: 3px 9px;
-        background: rgba(255,255,255,0.08);
-        border: 1px solid rgba(255,255,255,0.12);
+        font-size: 10px; padding: 3px 9px;
+        background: rgba(0,229,255,0.08);
+        border: 1px solid var(--line-strong);
         border-radius: 999px;
-        font-family: "SF Mono", monospace;
-        color: rgba(255,255,255,0.9); white-space: nowrap;
+        font-family: var(--mono);
+        color: var(--text-2); white-space: nowrap;
     }
-    .conc-tag b { color: #fff; font-weight: 700; }
+    .conc-tag b { color: var(--cyan); font-weight: 800; }
 
     .conc-detail-btn {
         width: 100%; margin-top: 12px;
         display: flex; justify-content: space-between; align-items: center;
         padding: 8px 12px;
-        background: rgba(255,255,255,0.06);
-        border: 1px solid rgba(255,255,255,0.12);
+        background: rgba(0,229,255,0.06);
+        border: 1px solid var(--line);
         border-radius: 9px;
-        color: rgba(255,255,255,0.85);
+        color: var(--text-2);
         font-size: 11px; font-weight: 700;
-        font-family: inherit; cursor: pointer;
-        transition: background .2s;
+        font-family: var(--mono);
+        cursor: pointer;
+        transition: all .2s;
+        letter-spacing: 0.5px;
     }
-    .conc-detail-btn:hover { background: rgba(255,255,255,0.1); }
+    .conc-detail-btn:hover {
+        background: rgba(0,229,255,0.12);
+        border-color: var(--line-strong);
+        color: var(--cyan);
+    }
     .conc-detail {
         max-height: 0; overflow: hidden; opacity: 0;
         transition: max-height .35s ease, opacity .25s ease;
     }
     .conc-detail.open { max-height: 320px; opacity: 1; margin-top: 10px; }
-    .conc-detail .backtest-note { color: rgba(255,255,255,.72); }
-    .conc-detail .backtest-note b { color: #fff; }
+    .conc-detail .backtest-note { color: var(--text-2); }
+    .conc-detail .backtest-note b { color: var(--cyan); }
 
     .conc-footer {
         position: relative; z-index: 2;
         display: flex; justify-content: space-between; align-items: center;
         margin-top: 14px; padding-top: 12px;
-        border-top: 1px solid rgba(255,255,255,0.1);
-        font-size: 11px; opacity: 0.75; font-family: "SF Mono", monospace;
+        border-top: 1px solid var(--line);
+        font-size: 10px; color: var(--dim);
+        font-family: var(--mono);
     }
     .conc-watermark {
-        display: inline-block; background: rgba(253, 230, 138, 0.15); color: #FCD34D;
+        display: inline-block;
+        background: rgba(252,211,77,0.12);
+        color: var(--amber);
         padding: 3px 8px; border-radius: 5px;
-        font-size: 10px; font-weight: 900; letter-spacing: 0.3px;
-        border: 1px solid rgba(253,230,138,0.3);
+        font-size: 9px; font-weight: 900; letter-spacing: 0.3px;
+        border: 1px solid rgba(252,211,77,0.3);
+        box-shadow: 0 0 10px rgba(252,211,77,0.15);
     }
 
-    /* ===== 次级预测卡 ===== */
+    /* ===== 次级卡 ===== */
     .sub-card {
         margin: 0 16px 12px;
         padding: 14px 16px 12px;
-        background: #FFFFFF;
+        background: var(--glass);
         border: 1px solid var(--line);
         border-radius: 16px;
-        box-shadow: 0 2px 12px -8px rgba(0,0,0,0.18);
+        backdrop-filter: blur(10px);
+        -webkit-backdrop-filter: blur(10px);
+        box-shadow:
+            0 0 0 1px rgba(0,229,255,0.04),
+            0 8px 24px -12px rgba(0,0,0,0.7),
+            inset 0 1px 0 rgba(255,255,255,0.04);
         position: relative;
+        transition: border-color 0.2s, box-shadow 0.2s;
+    }
+    .sub-card:hover {
+        border-color: var(--line-strong);
+        box-shadow: 0 0 20px -6px rgba(0,229,255,0.3), inset 0 1px 0 rgba(255,255,255,0.06);
     }
     .sub-head { display: flex; align-items: center; gap: 8px; margin-bottom: 10px; }
     .sub-rank {
-        font-size: 10px; font-weight: 900; color: var(--primary);
-        background: rgba(29,78,216,0.08);
-        border: 1px solid rgba(29,78,216,.15);
+        font-size: 10px; font-weight: 900; color: var(--cyan);
+        background: rgba(0,229,255,0.1);
+        border: 1px solid var(--line-strong);
         padding: 2px 7px; border-radius: 6px;
-        font-family: "SF Mono", monospace;
+        font-family: var(--mono);
         flex-shrink: 0;
+        box-shadow: inset 0 0 6px rgba(0,229,255,0.15);
     }
-    .sub-title { font-size: 13px; font-weight: 800; color: var(--text); flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-    .sub-count { font-size: 10px; color: var(--dim); font-family: "SF Mono", monospace; flex-shrink: 0; }
+    .sub-title {
+        font-size: 13px; font-weight: 800; color: var(--text);
+        flex: 1; min-width: 0;
+        overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+    }
+    .sub-count {
+        font-size: 10px; color: var(--dim);
+        font-family: var(--mono); flex-shrink: 0;
+    }
     .sub-value {
-        font-family: "SF Mono", monospace;
-        font-size: 17px; font-weight: 900;
-        color: var(--danger); letter-spacing: -0.3px;
+        font-family: var(--mono);
+        font-size: 18px; font-weight: 800;
+        color: var(--red);
+        letter-spacing: -0.3px;
         margin-bottom: 10px; word-break: break-all;
         line-height: 1.25;
+        text-shadow: 0 0 12px rgba(255,59,92,0.35);
     }
     .sub-stats {
-        display: grid;
-        grid-template-columns: repeat(5, 1fr);
-        gap: 5px;
-        margin-bottom: 10px;
+        display: grid; grid-template-columns: repeat(5, 1fr);
+        gap: 5px; margin-bottom: 10px;
     }
     .sub-stats > div {
-        background: #FAFAF8;
+        background: rgba(0,229,255,0.04);
         border: 1px solid var(--line);
         border-radius: 8px;
         padding: 6px 2px;
@@ -460,24 +612,30 @@
     .sub-stats span {
         display: block; font-size: 9px; color: var(--dim);
         margin-bottom: 3px; white-space: nowrap;
+        font-family: var(--mono);
     }
     .sub-stats b {
-        font-size: 12px; font-family: "SF Mono", monospace;
-        font-weight: 900; color: var(--text);
+        font-size: 12px; font-family: var(--mono);
+        font-weight: 800; color: var(--text);
         display: block; overflow: hidden; text-overflow: ellipsis;
     }
     .detail-mini-btn {
         width: 100%;
         display: flex; justify-content: space-between; align-items: center;
         padding: 7px 10px;
-        background: #FAFAF8;
+        background: rgba(0,229,255,0.05);
         border: 1px solid var(--line);
         border-radius: 8px;
-        font-size: 11px; color: var(--text-2); font-weight: 700;
-        cursor: pointer; font-family: inherit;
-        transition: background .15s;
+        font-size: 10px; color: var(--text-2); font-weight: 700;
+        cursor: pointer; font-family: var(--mono);
+        transition: all .15s;
+        letter-spacing: 0.5px;
     }
-    .detail-mini-btn:hover { background: #F2F2EF; }
+    .detail-mini-btn:hover {
+        background: rgba(0,229,255,0.12);
+        border-color: var(--line-strong);
+        color: var(--cyan);
+    }
     .sub-detail {
         max-height: 0; overflow: hidden; opacity: 0;
         transition: max-height .35s ease, opacity .25s ease;
@@ -486,253 +644,612 @@
 
     .backtest-strip { display: flex; flex-wrap: wrap; gap: 3px; }
     .backtest-strip i { width: 9px; height: 9px; border-radius: 2px; display: block; }
-    .backtest-strip i.hit { background: var(--success); }
-    .backtest-strip i.miss { background: var(--danger); opacity: .85; }
+    .backtest-strip i.hit { background: var(--neon); box-shadow: 0 0 5px rgba(0,255,136,0.5); }
+    .backtest-strip i.miss { background: var(--red); opacity: .85; }
     .backtest-note {
         font-size: 10px; color: var(--dim);
-        font-family: "SF Mono", monospace;
+        font-family: var(--mono);
         margin-top: 6px; line-height: 1.6;
     }
     .backtest-note b { color: var(--text-2); font-weight: 800; }
 
-    .detail-section { padding: 0 16px 16px; position: relative; }
-    .detail-toggle {
-        width: 100%; display: flex; justify-content: space-between; align-items: center;
-        padding: 12px 16px; background: #F5F5F3;
-        border: 1px solid var(--line); border-radius: 12px;
-        font-size: 13px; font-weight: 700; color: var(--text-2);
-        cursor: pointer; font-family: inherit; transition: background 0.2s;
+    /* ===== 明细区（Tab 内） ===== */
+    .detail-section { padding: 14px 16px 4px; position: relative; }
+    .section-title {
+        font-size: 12px; font-weight: 900;
+        color: var(--cyan);
+        font-family: var(--mono);
+        letter-spacing: 0.8px;
+        margin-bottom: 12px;
+        display: flex; align-items: center; gap: 6px;
+        text-shadow: 0 0 8px rgba(0,229,255,0.35);
     }
-    .detail-toggle:hover { background: #EFEFEC; }
-    .toggle-arrow { font-size: 11px; transition: transform 0.3s ease; color: var(--dim); }
-    .detail-toggle.open .toggle-arrow { transform: rotate(180deg); }
-
-    .detail-list {
-        max-height: 0; overflow: hidden;
-        transition: max-height 0.6s cubic-bezier(0.2, 0, 0.1, 1), opacity 0.3s ease;
-        opacity: 0; padding-top: 0;
+    .section-title::before {
+        content: '';
+        width: 3px; height: 12px;
+        background: var(--cyan);
+        box-shadow: 0 0 8px var(--cyan);
+        border-radius: 2px;
     }
-    .detail-list.open { max-height: 6000px; opacity: 1; padding-top: 12px; }
-
     .kill-list { display: flex; flex-direction: column; gap: 8px; }
     .kill-item {
         display: flex; justify-content: space-between; align-items: center;
         gap: 10px;
-        padding: 14px 16px; background: var(--card);
-        border: 1px solid var(--line); border-radius: 14px;
-        transition: border-color 0.2s, background 0.2s;
+        padding: 13px 14px;
+        background: rgba(15,25,45,0.6);
+        border: 1px solid var(--line);
+        border-radius: 12px;
+        transition: all 0.2s;
+        position: relative;
+        overflow: hidden;
     }
-    .kill-item.core { border-left: 3px solid var(--accent); background: var(--accent-bg); border-color: var(--accent-line); border-left-color: var(--accent); }
+    .kill-item::before {
+        content: '';
+        position: absolute; left: 0; top: 0; bottom: 0;
+        width: 3px;
+        background: transparent;
+        transition: background 0.2s, box-shadow 0.2s;
+    }
+    .kill-item.core {
+        background: linear-gradient(90deg, rgba(252,211,77,0.06), rgba(15,25,45,0.6));
+        border-color: rgba(252,211,77,0.25);
+    }
+    .kill-item.core::before {
+        background: var(--amber);
+        box-shadow: 0 0 10px var(--amber);
+    }
     .kill-item.low { opacity: 0.55; }
-    .kill-item.selected { border-color: var(--primary); background: #F0F5FF; }
+    .kill-item.selected {
+        border-color: var(--cyan);
+        background: rgba(0,229,255,0.08);
+        box-shadow: 0 0 16px -4px rgba(0,229,255,0.35);
+    }
+    .kill-item.selected::before {
+        background: var(--cyan);
+        box-shadow: 0 0 12px var(--cyan);
+    }
     .kill-info { flex: 1; min-width: 0; padding-right: 10px; }
 
     .kill-title {
-        font-size: 13px; font-weight: 700; color: var(--text);
-        margin-bottom: 8px; display: flex; align-items: center; gap: 6px; flex-wrap: wrap;
+        font-size: 13px; font-weight: 800; color: var(--text);
+        margin-bottom: 7px;
+        display: flex; align-items: center; gap: 6px; flex-wrap: wrap;
     }
-    .kill-title .rank-dot { display: inline-block; width: 6px; height: 6px; border-radius: 50%; background: var(--line-strong); margin-right: 2px; flex-shrink: 0; }
-    .kill-item.core .rank-dot { background: var(--accent); }
-    .intersect-badge { font-size: 10px; background: rgba(29,78,216,0.08); color: var(--primary); padding: 1px 6px; border-radius: 4px; font-weight: 700; letter-spacing: 0.3px; }
+    .kill-title .rank-dot {
+        display: inline-block; width: 6px; height: 6px; border-radius: 50%;
+        background: var(--dim); margin-right: 2px; flex-shrink: 0;
+    }
+    .kill-item.core .rank-dot {
+        background: var(--amber);
+        box-shadow: 0 0 8px var(--amber);
+    }
+    .intersect-badge {
+        font-size: 9px;
+        background: rgba(0,229,255,0.12);
+        color: var(--cyan);
+        padding: 1px 6px; border-radius: 4px;
+        font-weight: 800; letter-spacing: 0.5px;
+        font-family: var(--mono);
+        border: 1px solid var(--line);
+    }
 
-    .kill-stat { 
-        font-size: 10px; color: var(--text-2); font-family: "SF Mono", monospace; 
+    .kill-stat {
+        font-size: 10px; color: var(--text-2);
+        font-family: var(--mono);
         display: flex; flex-wrap: wrap; gap: 4px 8px; align-items: center;
     }
     .kill-stat span { display: flex; align-items: center; gap: 2px; }
-    .stat-label { color: var(--dim); font-size: 10px; }
-    .stat-hit { color: var(--success); font-weight: 700; }
-    .stat-loss { color: var(--danger); font-weight: 700; }
+    .stat-label { color: var(--dim); font-size: 9px; }
+    .stat-hit { color: var(--neon); font-weight: 800; }
+    .stat-loss { color: var(--red); font-weight: 800; }
     .stat-rate { font-weight: 800; }
 
     .kill-value {
-        font-family: "SF Mono", "JetBrains Mono", monospace;
-        font-size: 18px; font-weight: 900; color: var(--danger);
-        letter-spacing: -0.3px; text-align: right; max-width: 45%;
-        line-height: 1.25; padding-left: 10px; flex-shrink: 0;
+        font-family: var(--mono);
+        font-size: 17px; font-weight: 800; color: var(--red);
+        letter-spacing: -0.3px; text-align: right;
+        max-width: 45%; line-height: 1.25;
+        padding-left: 10px; flex-shrink: 0;
         word-break: break-all;
+        text-shadow: 0 0 10px rgba(255,59,92,0.3);
     }
-    .kill-value.small-text { font-size: 15px; letter-spacing: -0.5px; }
-    .kill-item.core .kill-value { color: var(--accent); }
+    .kill-value.small-text { font-size: 14px; letter-spacing: -0.5px; }
+    .kill-item.core .kill-value { color: var(--amber); text-shadow: 0 0 10px rgba(252,211,77,0.4); }
 
-    /* ========== 组合过滤工具样式 ========== */
+    /* ===== 复选框 ===== */
     .kill-checkbox { flex-shrink: 0; display: flex; align-items: center; cursor: pointer; }
     .kill-checkbox-input { display: none; }
     .kill-checkbox-mark {
         width: 18px; height: 18px; border-radius: 5px;
-        border: 1.5px solid var(--line-strong); background: #fff;
-        position: relative; transition: all 0.15s;
+        border: 1.5px solid var(--line-strong);
+        background: rgba(0,229,255,0.04);
+        position: relative;
+        transition: all 0.15s;
     }
     .kill-checkbox-input:checked + .kill-checkbox-mark {
-        background: var(--primary); border-color: var(--primary);
+        background: var(--cyan);
+        border-color: var(--cyan);
+        box-shadow: 0 0 12px rgba(0,229,255,0.6);
     }
     .kill-checkbox-input:checked + .kill-checkbox-mark::after {
         content: '✓'; position: absolute; inset: 0;
-        color: #fff; font-size: 12px; font-weight: 900;
+        color: #001018; font-size: 12px; font-weight: 900;
         display: flex; align-items: center; justify-content: center;
     }
 
+    /* ===== 组合过滤面板 ===== */
     .combo-panel {
-        margin-top: 14px;
+        margin: 14px 16px 4px;
         padding: 16px;
-        background: linear-gradient(135deg, #F8FAFF 0%, #EFF6FF 100%);
-        border: 1px solid rgba(29,78,216,0.18);
+        background:
+            radial-gradient(circle at 100% 0%, rgba(0,229,255,0.10), transparent 60%),
+            linear-gradient(135deg, rgba(12,20,40,0.9), rgba(5,8,16,0.9));
+        border: 1px solid var(--line-strong);
         border-radius: 16px;
+        box-shadow: 0 0 24px -8px rgba(0,229,255,0.3), inset 0 1px 0 rgba(255,255,255,0.04);
     }
     .combo-panel-header {
         display: flex; justify-content: space-between; align-items: center;
         margin-bottom: 12px;
     }
-    .combo-panel-title { font-size: 13px; font-weight: 900; color: var(--primary-deep); letter-spacing: 0.3px; }
+    .combo-panel-title {
+        font-size: 12px; font-weight: 900;
+        color: var(--cyan);
+        letter-spacing: 0.5px;
+        font-family: var(--mono);
+        text-shadow: 0 0 10px rgba(0,229,255,0.4);
+    }
     .combo-selected-count {
-        font-size: 11px; color: var(--primary); font-family: "SF Mono", monospace;
-        background: rgba(29,78,216,0.1); padding: 3px 9px; border-radius: 999px; font-weight: 700;
+        font-size: 10px; color: var(--cyan);
+        font-family: var(--mono);
+        background: rgba(0,229,255,0.12);
+        padding: 3px 9px; border-radius: 999px; font-weight: 800;
+        border: 1px solid var(--line-strong);
     }
     .combo-toolbar { display: flex; gap: 6px; margin-bottom: 12px; flex-wrap: wrap; }
     .combo-btn {
         flex: 1; min-width: 70px;
         padding: 8px 10px;
-        background: #fff;
-        border: 1px solid rgba(29,78,216,0.25);
-        color: var(--primary);
+        background: rgba(0,229,255,0.05);
+        border: 1px solid var(--line-strong);
+        color: var(--cyan);
         border-radius: 9px;
-        font-size: 11px; font-weight: 800;
-        cursor: pointer; font-family: inherit;
+        font-size: 10px; font-weight: 800;
+        cursor: pointer; font-family: var(--mono);
         transition: all 0.15s;
         white-space: nowrap;
+        letter-spacing: 0.3px;
     }
-    .combo-btn:hover { background: #DBEAFE; }
+    .combo-btn:hover {
+        background: rgba(0,229,255,0.15);
+        box-shadow: 0 0 14px rgba(0,229,255,0.3);
+    }
     .combo-btn:active { transform: scale(0.96); }
-    .combo-btn.primary { background: var(--primary); color: #fff; border-color: var(--primary); }
-    .combo-btn.primary:hover { background: var(--primary-mid); }
+    .combo-btn.primary {
+        background: linear-gradient(135deg, var(--cyan), var(--cyan-2));
+        color: #001018;
+        border-color: var(--cyan);
+        box-shadow: 0 0 14px rgba(0,229,255,0.4);
+    }
+    .combo-btn.primary:hover { box-shadow: 0 0 20px rgba(0,229,255,0.6); }
 
     .combo-result {
-        background: #fff;
+        background: rgba(0,0,0,0.35);
         border-radius: 12px;
         padding: 12px;
-        border: 1px dashed rgba(29,78,216,0.25);
+        border: 1px dashed var(--line-strong);
         min-height: 60px;
     }
-    .combo-summary { font-size: 11px; color: var(--text-2); font-family: "SF Mono", monospace; margin-bottom: 10px; line-height: 1.8; }
-    .combo-summary b { color: var(--primary-deep); font-weight: 800; }
-    .combo-summary .hit-rate { color: var(--success); font-size: 13px; font-weight: 900; }
+    .combo-summary {
+        font-size: 11px; color: var(--text-2);
+        font-family: var(--mono);
+        margin-bottom: 10px; line-height: 1.8;
+    }
+    .combo-summary b { color: var(--cyan); font-weight: 800; }
+    .combo-summary .hit-rate {
+        color: var(--neon); font-size: 13px; font-weight: 900;
+        text-shadow: 0 0 10px rgba(0,255,136,0.5);
+    }
     .result-balls { display: flex; flex-wrap: wrap; gap: 4px; }
     .result-ball {
         display: inline-flex; align-items: center; justify-content: center;
         width: 26px; height: 26px; border-radius: 50%;
         font-size: 11px; font-weight: 900;
-        font-family: "SF Mono", monospace;
-        color: #fff; text-shadow: 1px 1px 1px rgba(0,0,0,0.5);
-        box-shadow: inset -1px -1px 3px rgba(0,0,0,0.4), inset 1px 1px 2px rgba(255,255,255,0.3);
+        font-family: var(--mono);
+        color: #fff;
+        text-shadow: 1px 1px 1px rgba(0,0,0,0.6);
+        box-shadow:
+            inset -1px -1px 3px rgba(0,0,0,0.5),
+            inset 1px 1px 2px rgba(255,255,255,0.3),
+            0 0 8px rgba(0,229,255,0.25);
     }
     .combo-copy-btn {
         width: 100%; margin-top: 12px; padding: 10px;
-        background: var(--primary); color: #fff;
+        background: linear-gradient(135deg, var(--cyan), var(--cyan-2));
+        color: #001018;
         border: none; border-radius: 10px;
-        font-size: 12px; font-weight: 800;
+        font-size: 12px; font-weight: 900;
         font-family: inherit; cursor: pointer;
-        transition: background .15s, transform .12s;
-        box-shadow: 0 3px 10px -4px rgba(29,78,216,.6);
+        transition: all .15s;
+        box-shadow: 0 0 16px rgba(0,229,255,0.4);
     }
-    .combo-copy-btn:hover { background: var(--primary-mid); }
+    .combo-copy-btn:hover { box-shadow: 0 0 24px rgba(0,229,255,0.6); }
     .combo-copy-btn:active { transform: scale(0.98); }
 
     .combo-rec-header {
         margin-top: 14px; margin-bottom: 8px;
-        font-size: 12px; font-weight: 900; color: var(--primary-deep);
+        font-size: 11px; font-weight: 900;
+        color: var(--cyan);
         display: flex; align-items: center; gap: 6px;
+        font-family: var(--mono);
+        letter-spacing: 0.5px;
+        text-shadow: 0 0 8px rgba(0,229,255,0.35);
     }
     .combo-rec-list { display: flex; flex-direction: column; gap: 6px; }
     .combo-rec-item {
         display: flex; align-items: center; gap: 10px;
         padding: 10px 12px;
-        background: #fff;
+        background: rgba(15,25,45,0.6);
         border: 1px solid var(--line);
         border-radius: 11px;
         cursor: pointer;
         transition: all 0.15s;
     }
-    .combo-rec-item:hover { border-color: var(--primary); background: #F0F5FF; transform: translateY(-1px); }
+    .combo-rec-item:hover {
+        border-color: var(--cyan);
+        background: rgba(0,229,255,0.06);
+        transform: translateY(-1px);
+        box-shadow: 0 0 16px -4px rgba(0,229,255,0.35);
+    }
     .combo-rec-item:active { transform: scale(0.99); }
     .combo-rec-rank {
-        font-size: 11px; font-weight: 900; color: var(--primary);
-        background: rgba(29,78,216,0.1);
+        font-size: 10px; font-weight: 900; color: var(--cyan);
+        background: rgba(0,229,255,0.1);
         padding: 3px 8px; border-radius: 6px;
-        font-family: "SF Mono", monospace;
+        font-family: var(--mono);
         flex-shrink: 0;
+        border: 1px solid var(--line);
     }
     .combo-rec-info { flex: 1; min-width: 0; }
     .combo-rec-name {
-        font-size: 11px; font-weight: 700; color: var(--text);
+        font-size: 11px; font-weight: 800; color: var(--text);
         margin-bottom: 3px;
         overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
     }
     .combo-rec-meta {
-        font-size: 10px; color: var(--dim);
-        font-family: "SF Mono", monospace;
+        font-size: 9px; color: var(--dim);
+        font-family: var(--mono);
     }
-    .combo-rec-meta b { color: var(--success); font-weight: 800; }
+    .combo-rec-meta b { color: var(--neon); font-weight: 800; }
     .combo-rec-apply {
-        font-size: 10px; color: #fff; font-weight: 800;
-        background: var(--primary); padding: 4px 10px; border-radius: 7px;
+        font-size: 9px; color: #001018; font-weight: 900;
+        background: linear-gradient(135deg, var(--cyan), var(--cyan-2));
+        padding: 4px 10px; border-radius: 7px;
         flex-shrink: 0;
+        box-shadow: 0 0 10px rgba(0,229,255,0.4);
     }
 
+    /* ===== VIP 遮罩 ===== */
     .vip-blur { filter: blur(6px); pointer-events: none; user-select: none; }
     .vip-overlay {
         position: absolute; left: 16px; right: 16px; bottom: 16px;
         display: none; flex-direction: column; align-items: center; justify-content: center;
-        background: rgba(255,255,255,0.92); border-radius: 14px;
-        padding: 24px 20px; text-align: center; border: 1px solid var(--line);
-        z-index: 10; backdrop-filter: blur(4px);
+        background: rgba(10,15,30,0.94);
+        border-radius: 14px;
+        padding: 24px 20px; text-align: center;
+        border: 1px solid var(--line-strong);
+        z-index: 10;
+        backdrop-filter: blur(8px);
+        box-shadow: 0 0 30px -8px rgba(0,229,255,0.3);
     }
     .vip-overlay.show { display: flex; }
-    .vip-title { color: var(--primary-deep); font-size: 15px; font-weight: 900; margin-bottom: 8px; }
-    .vip-desc { font-size: 12px; color: var(--dim); margin-bottom: 14px; line-height: 1.6; }
-    .btn-unlock {
-        background: var(--primary-deep); color: #fff; border: none;
-        padding: 9px 22px; border-radius: 9px; font-size: 13px; font-weight: 800;
-        cursor: pointer; font-family: inherit; box-shadow: 0 3px 10px -2px rgba(23,37,84,0.4);
+    .vip-title {
+        color: var(--orange); font-size: 15px; font-weight: 900;
+        margin-bottom: 8px;
+        text-shadow: 0 0 12px rgba(255,107,53,0.5);
+        letter-spacing: 0.5px;
     }
-    .btn-unlock:disabled { opacity: 0.7; cursor: wait; }
+    .vip-desc {
+        font-size: 11px; color: var(--text-2);
+        margin-bottom: 14px; line-height: 1.7;
+        font-family: var(--mono);
+    }
+    .btn-unlock {
+        background: linear-gradient(135deg, var(--orange), #FF3B5C);
+        color: #fff; border: none;
+        padding: 9px 22px; border-radius: 9px;
+        font-size: 12px; font-weight: 900;
+        cursor: pointer; font-family: inherit;
+        box-shadow: 0 0 20px rgba(255,107,53,0.5);
+        letter-spacing: 0.5px;
+        transition: all 0.2s;
+    }
+    .btn-unlock:hover { box-shadow: 0 0 28px rgba(255,107,53,0.7); transform: translateY(-1px); }
+    .btn-unlock:disabled { opacity: 0.5; cursor: wait; }
 
-    .footer-disclaimer { font-size: 10px; color: var(--dim); text-align: center; padding: 4px 24px 20px; line-height: 1.7; background: var(--card); }
-    .footer-meta { display: flex; justify-content: center; gap: 12px; font-size: 10px; color: var(--dim); font-family: "SF Mono", monospace; margin-bottom: 6px; opacity: 0.7; }
+    /* ===== 我的页 ===== */
+    .me-page { padding: 16px; }
+    .me-card {
+        background: var(--glass);
+        border: 1px solid var(--line);
+        border-radius: 16px;
+        padding: 18px;
+        margin-bottom: 12px;
+        backdrop-filter: blur(10px);
+    }
+    .me-row {
+        display: flex; justify-content: space-between; align-items: center;
+        padding: 10px 0;
+        border-bottom: 1px solid var(--line);
+        font-size: 12px;
+    }
+    .me-row:last-child { border-bottom: none; }
+    .me-row .k { color: var(--text-2); font-family: var(--mono); }
+    .me-row .v { color: var(--text); font-weight: 800; font-family: var(--mono); }
+    .me-row .v.ok { color: var(--neon); }
+    .me-row .v.no { color: var(--red); }
 
-    .calc-modal { position: fixed; inset: 0; background: rgba(247, 247, 245, 0.96); z-index: 99999; display: none; flex-direction: column; justify-content: center; align-items: center; backdrop-filter: blur(10px); padding: 30px; }
+    /* ===== 页脚 ===== */
+    .footer-disclaimer {
+        font-size: 10px; color: var(--dim);
+        text-align: center; padding: 6px 24px 20px;
+        line-height: 1.7;
+        background: transparent;
+        font-family: var(--mono);
+    }
+    .footer-meta {
+        display: flex; justify-content: center; gap: 12px;
+        font-size: 9px; color: var(--dim);
+        font-family: var(--mono);
+        margin-bottom: 6px; opacity: 0.7;
+        letter-spacing: 1px;
+    }
+
+    /* ===== 底部导航 ===== */
+    .bottom-nav {
+        position: fixed;
+        left: 50%;
+        bottom: 12px;
+        transform: translateX(-50%);
+        width: calc(100% - 28px);
+        max-width: 480px;
+        height: var(--nav-h);
+        background: rgba(10,15,30,0.96);
+        border: 1px solid var(--line-strong);
+        border-radius: 18px;
+        display: flex;
+        align-items: center;
+        justify-content: space-around;
+        z-index: 500;
+        backdrop-filter: blur(14px);
+        -webkit-backdrop-filter: blur(14px);
+        box-shadow: 0 0 30px -6px rgba(0,229,255,0.35), 0 12px 30px -10px rgba(0,0,0,0.8);
+    }
+    .nav-item {
+        flex: 1;
+        display: flex; flex-direction: column;
+        align-items: center; justify-content: center;
+        gap: 3px;
+        padding: 8px 0;
+        cursor: pointer;
+        color: var(--dim);
+        transition: color 0.2s;
+        position: relative;
+        font-family: var(--mono);
+    }
+    .nav-item .nav-icon {
+        font-size: 18px;
+        line-height: 1;
+        transition: transform 0.2s, filter 0.2s;
+        filter: grayscale(1) opacity(0.6);
+    }
+    .nav-item .nav-label {
+        font-size: 10px; font-weight: 800;
+        letter-spacing: 0.5px;
+    }
+    .nav-item.active { color: var(--cyan); }
+    .nav-item.active .nav-icon {
+        filter: none;
+        transform: translateY(-2px) scale(1.1);
+        text-shadow: 0 0 10px var(--cyan);
+    }
+    .nav-item.active::before {
+        content: '';
+        position: absolute; top: 0; left: 50%;
+        transform: translateX(-50%);
+        width: 26px; height: 2px;
+        background: var(--cyan);
+        border-radius: 2px;
+        box-shadow: 0 0 10px var(--cyan);
+    }
+    .nav-item:active .nav-icon { transform: scale(0.9); }
+
+    /* ===== 加载弹窗（通用 HUD） ===== */
+    .calc-modal {
+        position: fixed; inset: 0;
+        background: rgba(5,8,16,0.92);
+        z-index: 99999;
+        display: none; flex-direction: column;
+        justify-content: center; align-items: center;
+        backdrop-filter: blur(12px);
+        padding: 30px;
+    }
     .calc-modal.show { display: flex; }
-    .calc-inner { width: 100%; max-width: 380px; background: #fff; padding: 26px 24px 22px; border-radius: 20px; box-shadow: 0 24px 60px -20px rgba(23,37,84,0.25); border: 1px solid var(--line); max-height: 90vh; overflow-y: auto; }
+    .calc-inner {
+        width: 100%; max-width: 380px;
+        background: linear-gradient(180deg, rgba(15,25,45,0.95), rgba(5,8,16,0.98));
+        padding: 26px 24px 22px;
+        border-radius: 20px;
+        box-shadow: 0 0 0 1px var(--line-strong), 0 0 40px -8px rgba(0,229,255,0.35);
+        border: 1px solid var(--line);
+        max-height: 90vh; overflow-y: auto;
+    }
     .calc-radar-wrap { width: 130px; height: 130px; margin: 0 auto 16px; position: relative; }
     .calc-radar-svg { width: 100%; height: 100%; display: block; }
     .calc-radar-sweep { transform-origin: 60px 60px; animation: radarRotate 1.8s linear infinite; }
-    .calc-radar-ping { position: absolute; inset: -8px; border-radius: 50%; border: 1.5px solid rgba(29,78,216,0.35); animation: radarRipple 2.4s ease-out infinite; pointer-events: none; }
-    @keyframes radarRipple { 0% { transform: scale(0.85); opacity: 0.7; } 100% { transform: scale(1.2); opacity: 0; } }
-    .calc-title { color: var(--primary-deep); font-size: 14px; font-weight: 800; margin-bottom: 16px; text-align: center; letter-spacing: 0.5px; }
-    .calc-title span { color: var(--primary); font-family: "SF Mono", monospace; }
-    .progress-container { width: 100%; height: 4px; background: var(--line); border-radius: 3px; overflow: hidden; margin-bottom: 16px; }
-    .progress-bar { width: 0%; height: 100%; background: var(--primary); transition: width 0.25s ease; }
-    .calc-logs { width: 100%; height: 150px; background: #FAFAF8; border: 1px solid var(--line); border-radius: 10px; padding: 12px; overflow-y: auto; font-family: "SF Mono", monospace; font-size: 11px; color: var(--text-2); line-height: 1.9; }
-    .log-success { color: var(--success); font-weight: 700; }
-    .log-warn { color: var(--accent); }
-    .log-danger { color: var(--danger); }
+    .calc-radar-ping {
+        position: absolute; inset: -8px; border-radius: 50%;
+        border: 1.5px solid rgba(0,229,255,0.4);
+        animation: radarRipple 2.4s ease-out infinite;
+        pointer-events: none;
+    }
+    @keyframes radarRipple {
+        0% { transform: scale(0.85); opacity: 0.7; }
+        100% { transform: scale(1.2); opacity: 0; }
+    }
+    .calc-title {
+        color: var(--cyan); font-size: 12px; font-weight: 800;
+        margin-bottom: 16px; text-align: center;
+        letter-spacing: 1px;
+        font-family: var(--mono);
+        text-shadow: 0 0 10px rgba(0,229,255,0.5);
+    }
+    .calc-title span { color: var(--text); }
+    .progress-container {
+        width: 100%; height: 4px;
+        background: rgba(0,229,255,0.1);
+        border-radius: 3px; overflow: hidden;
+        margin-bottom: 16px;
+    }
+    .progress-bar {
+        width: 0%; height: 100%;
+        background: linear-gradient(90deg, var(--cyan), var(--neon));
+        transition: width 0.25s ease;
+        box-shadow: 0 0 10px var(--cyan);
+    }
+    .calc-logs {
+        width: 100%; height: 150px;
+        background: rgba(0,0,0,0.45);
+        border: 1px solid var(--line);
+        border-radius: 10px;
+        padding: 12px;
+        overflow-y: auto;
+        font-family: var(--mono);
+        font-size: 10px;
+        color: var(--text-2);
+        line-height: 1.9;
+    }
+    .log-success { color: var(--neon); font-weight: 800; }
+    .log-warn { color: var(--amber); }
+    .log-danger { color: var(--red); }
 
+    /* ===== AI 寻优结果卡（弹窗内） ===== */
+    .ai-result {
+        margin-top: 14px;
+        padding: 14px;
+        background: rgba(0,229,255,0.06);
+        border: 1px solid var(--line-strong);
+        border-radius: 12px;
+        text-align: center;
+        display: none;
+    }
+    .ai-result.show { display: block; animation: fadeIn 0.3s ease; }
+    .ai-result-title {
+        font-size: 10px; color: var(--text-2);
+        font-family: var(--mono); letter-spacing: 1px;
+        margin-bottom: 8px;
+    }
+    .ai-result-main {
+        font-size: 18px; font-weight: 900;
+        color: var(--cyan);
+        font-family: var(--mono);
+        text-shadow: 0 0 16px rgba(0,229,255,0.6);
+        margin-bottom: 6px;
+    }
+    .ai-result-sub {
+        font-size: 11px; color: var(--neon);
+        font-family: var(--mono); font-weight: 800;
+    }
+
+    /* ===== Toast ===== */
     .toast-container {
-        position: fixed; top: 50%; left: 50%; transform: translate(-50%, -50%);
-        background: var(--primary-deep); color: #fff; padding: 13px 26px;
-        border-radius: 10px; z-index: 100000; display: none; align-items: center; justify-content: center;
-        box-shadow: 0 12px 36px rgba(23,37,84,0.3); font-size: 13px; font-weight: 700;
-        text-align: center; opacity: 0; transition: opacity 0.3s; min-width: 180px; font-family: inherit;
+        position: fixed; top: 50%; left: 50%;
+        transform: translate(-50%, -50%);
+        background: rgba(10,15,30,0.95);
+        color: var(--text);
+        padding: 13px 26px;
+        border-radius: 10px;
+        z-index: 100000;
+        display: none; align-items: center; justify-content: center;
+        box-shadow: 0 0 0 1px var(--line-strong), 0 0 30px -4px rgba(0,229,255,0.4);
+        font-size: 12px; font-weight: 800;
+        text-align: center;
+        opacity: 0; transition: opacity 0.3s;
+        min-width: 180px;
+        font-family: var(--mono);
+        letter-spacing: 0.3px;
+        border: 1px solid var(--line-strong);
     }
     .toast-container.show { display: flex; opacity: 1; }
-    .toast-error { background: var(--danger); }
-    .toast-success { background: var(--success); }
+    .toast-error {
+        background: rgba(40,8,16,0.95);
+        border-color: var(--red);
+        box-shadow: 0 0 0 1px var(--red), 0 0 30px -4px rgba(255,59,92,0.5);
+        color: #ffd0d8;
+    }
+    .toast-success {
+        background: rgba(8,30,20,0.95);
+        border-color: var(--neon);
+        box-shadow: 0 0 0 1px var(--neon), 0 0 30px -4px rgba(0,255,136,0.5);
+        color: #ccffe4;
+    }
 
-    .vip-modal { position: fixed; inset: 0; background: rgba(0,0,0,0.55); z-index: 99999; display: none; flex-direction: column; justify-content: center; align-items: center; backdrop-filter: blur(4px); padding: 30px; }
+    /* ===== VIP 弹窗 ===== */
+    .vip-modal {
+        position: fixed; inset: 0;
+        background: rgba(0,0,0,0.7);
+        z-index: 99999;
+        display: none; flex-direction: column;
+        justify-content: center; align-items: center;
+        backdrop-filter: blur(8px);
+        padding: 30px;
+    }
     .vip-modal.show { display: flex; }
-    .vip-modal-content { background: #fff; border-radius: 18px; padding: 26px 22px; width: 100%; max-width: 320px; text-align: center; box-shadow: 0 24px 60px rgba(0,0,0,0.2); position: relative; }
-    .vip-modal-close { position: absolute; top: 12px; right: 14px; color: var(--dim); font-size: 20px; cursor: pointer; line-height: 1; padding: 4px; }
-    .vip-input { width: 100%; background: #F5F5F3; border: 1px solid var(--line); color: var(--text); border-radius: 10px; padding: 12px; font-size: 15px; text-align: center; margin-bottom: 14px; letter-spacing: 2px; outline: none; font-weight: 700; font-family: "SF Mono", monospace; transition: border-color 0.2s; }
-    .vip-input:focus { border-color: var(--primary); }
+    .vip-modal-content {
+        background: linear-gradient(180deg, rgba(15,25,45,0.98), rgba(5,8,16,0.98));
+        border-radius: 18px;
+        padding: 26px 22px;
+        width: 100%; max-width: 320px;
+        text-align: center;
+        box-shadow: 0 0 0 1px var(--line-strong), 0 0 40px -8px rgba(0,229,255,0.35);
+        position: relative;
+        border: 1px solid var(--line);
+    }
+    .vip-modal-close {
+        position: absolute; top: 12px; right: 14px;
+        color: var(--dim); font-size: 20px;
+        cursor: pointer; line-height: 1;
+        padding: 4px;
+        transition: color 0.2s;
+    }
+    .vip-modal-close:hover { color: var(--red); }
+    .vip-input {
+        width: 100%;
+        background: rgba(0,229,255,0.05);
+        border: 1px solid var(--line-strong);
+        color: var(--text);
+        border-radius: 10px;
+        padding: 12px;
+        font-size: 14px;
+        text-align: center;
+        margin-bottom: 14px;
+        letter-spacing: 2px;
+        outline: none;
+        font-weight: 800;
+        font-family: var(--mono);
+        transition: all 0.2s;
+    }
+    .vip-input:focus {
+        border-color: var(--cyan);
+        box-shadow: 0 0 0 3px rgba(0,229,255,0.15), 0 0 16px rgba(0,229,255,0.3);
+        background: rgba(0,229,255,0.08);
+    }
+    .vip-input::placeholder { color: var(--dim); letter-spacing: 1px; }
+
+    ::-webkit-scrollbar { width: 6px; height: 6px; }
+    ::-webkit-scrollbar-track { background: rgba(0,229,255,0.05); }
+    ::-webkit-scrollbar-thumb { background: rgba(0,229,255,0.3); border-radius: 3px; }
+    ::-webkit-scrollbar-thumb:hover { background: rgba(0,229,255,0.5); }
 </style>
 </head>
 <body>
@@ -741,189 +1258,166 @@
         <div id="toastMsg"></div>
     </div>
 
+    <!-- 通用计算弹窗（非 AI） -->
     <div id="calcModal" class="calc-modal">
         <div class="calc-inner">
             <div class="calc-radar-wrap">
                 <svg class="calc-radar-svg" viewBox="0 0 120 120" xmlns="http://www.w3.org/2000/svg">
-                    <circle cx="60" cy="60" r="55" fill="none" stroke="rgba(29,78,216,0.22)" stroke-width="1"/>
-                    <circle cx="60" cy="60" r="38" fill="none" stroke="rgba(29,78,216,0.18)" stroke-width="1"/>
-                    <circle cx="60" cy="60" r="21" fill="none" stroke="rgba(29,78,216,0.15)" stroke-width="1"/>
-                    <line x1="60" y1="5" x2="60" y2="115" stroke="rgba(29,78,216,0.12)" stroke-width="1"/>
-                    <line x1="5" y1="60" x2="115" y2="60" stroke="rgba(29,78,216,0.12)" stroke-width="1"/>
-                    <line x1="21.1" y1="21.1" x2="98.9" y2="98.9" stroke="rgba(29,78,216,0.08)" stroke-width="1"/>
-                    <line x1="98.9" y1="21.1" x2="21.1" y2="98.9" stroke="rgba(29,78,216,0.08)" stroke-width="1"/>
+                    <circle cx="60" cy="60" r="55" fill="none" stroke="rgba(0,229,255,0.25)" stroke-width="1"/>
+                    <circle cx="60" cy="60" r="38" fill="none" stroke="rgba(0,229,255,0.2)" stroke-width="1"/>
+                    <circle cx="60" cy="60" r="21" fill="none" stroke="rgba(0,229,255,0.15)" stroke-width="1"/>
+                    <line x1="60" y1="5" x2="60" y2="115" stroke="rgba(0,229,255,0.15)" stroke-width="1"/>
+                    <line x1="5" y1="60" x2="115" y2="60" stroke="rgba(0,229,255,0.15)" stroke-width="1"/>
                     <g class="calc-radar-sweep">
                         <path d="M60 60 L60 5 A55 55 0 0 1 98.9 21.1 Z" fill="url(#calcRadarGradient)"/>
                     </g>
                     <defs>
                         <linearGradient id="calcRadarGradient" x1="60" y1="60" x2="99" y2="21" gradientUnits="userSpaceOnUse">
-                            <stop offset="0%" stop-color="rgba(29,78,216,0.6)"/>
-                            <stop offset="100%" stop-color="rgba(29,78,216,0)"/>
+                            <stop offset="0%" stop-color="rgba(0,229,255,0.7)"/>
+                            <stop offset="100%" stop-color="rgba(0,229,255,0)"/>
                         </linearGradient>
                     </defs>
-                    <circle cx="60" cy="60" r="3.5" fill="#1D4ED8">
+                    <circle cx="60" cy="60" r="3.5" fill="#00E5FF">
                         <animate attributeName="opacity" values="1;0.4;1" dur="1.5s" repeatCount="indefinite"/>
                     </circle>
-                    <circle cx="82" cy="42" r="2.4" fill="#059669">
+                    <circle cx="82" cy="42" r="2.4" fill="#00FF88">
                         <animate attributeName="opacity" values="0;1;1;1;0" dur="2.5s" repeatCount="indefinite"/>
                     </circle>
-                    <circle cx="38" cy="80" r="2.4" fill="#DC2626">
+                    <circle cx="38" cy="80" r="2.4" fill="#FF3B5C">
                         <animate attributeName="opacity" values="0;1;1;1;0" dur="2.5s" begin="0.6s" repeatCount="indefinite"/>
                     </circle>
-                    <circle cx="78" cy="84" r="2.4" fill="#B45309">
+                    <circle cx="78" cy="84" r="2.4" fill="#FCD34D">
                         <animate attributeName="opacity" values="0;1;1;1;0" dur="2.5s" begin="1.2s" repeatCount="indefinite"/>
-                    </circle>
-                    <circle cx="42" cy="38" r="2.4" fill="#38BDF8">
-                        <animate attributeName="opacity" values="0;1;1;1;0" dur="2.5s" begin="1.8s" repeatCount="indefinite"/>
                     </circle>
                 </svg>
                 <div class="calc-radar-ping"></div>
             </div>
-            <div class="calc-title">Executing <span id="calcStrategyName">Matrix Core</span></div>
+            <div class="calc-title">EXECUTING <span id="calcStrategyName">Matrix Core</span></div>
             <div class="progress-container"><div class="progress-bar" id="progressBar"></div></div>
             <div class="calc-logs" id="calcLogs"></div>
+            <div class="ai-result" id="aiResult">
+                <div class="ai-result-title">AI 寻优结果</div>
+                <div class="ai-result-main" id="aiResultMain">--</div>
+                <div class="ai-result-sub" id="aiResultSub">--</div>
+            </div>
         </div>
     </div>
 
     <div class="terminal-container">
         <div class="topbar">
             <div class="brand">
+                <svg class="brand-hex" viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="1.8">
+                    <polygon points="12,2 22,8 22,16 12,22 2,16 2,8"/>
+                    <circle cx="12" cy="12" r="3" fill="currentColor"/>
+                </svg>
                 <span class="main-name">鹰眼通</span>
-                <span class="sub-name">ai智能剥离器v2.8</span>
+                <span class="sub-name">AI剥离器阻击系统</span>
             </div>
             <div class="status-indicator">LIVE</div>
         </div>
 
-        <div class="draw-section">
-            <div class="draw-info">
-                <div class="draw-period" id="latestPeriod">加载中...</div>
-                <div class="draw-date" id="latestDate">--</div>
-            </div>
-            <div class="draw-balls" id="latestBallsContainer"></div>
-        </div>
-
-        <div class="config-row">
-            <div class="config-pill">
-                <span class="lock-tag" id="lockStrategy" onclick="openVIP()">🔒</span>
-                <select class="config-select" id="selStrategy">
-                    <option value="auto">🤖 AI 智能寻优</option>
-                    <option value="miss">极寒单轨</option>
-                    <option value="combo">双轨共振</option>
-                    <option value="intersect">三轨交集</option>
-                </select>
-            </div>
-            <div class="config-pill">
-                <span class="lock-tag" id="lockPeriod" onclick="openVIP()">🔒</span>
-                <select class="config-select" id="selPeriod">
-                    <option value="30">30 期</option>
-                    <option value="50" selected>50 期</option>
-                    <option value="100">100 期</option>
-                    <option value="200">200 期</option>
-                    <option value="300">300 期</option>
-                </select>
-            </div>
-            <div class="config-pill">
-                <span class="lock-tag" id="lockCount" onclick="openVIP()">🔒</span>
-                <select class="config-select" id="selCount">
-                    <option value="1">杀 1</option>
-                    <option value="2">杀 2</option>
-                    <option value="3">杀 3</option>
-                </select>
-            </div>
-        </div>
-
-        <!-- ===== 预测卡数量自定义 ===== -->
-        <div class="cardcount-row">
-            <span class="cc-label">🃏 预测卡数量</span>
-            <div class="cc-pills" id="ccPills">
-                <button class="cc-pill" data-n="1">1</button>
-                <button class="cc-pill" data-n="2">2</button>
-                <button class="cc-pill active" data-n="3">3</button>
-                <button class="cc-pill" data-n="5">5</button>
-                <button class="cc-pill" data-n="8">8</button>
-            </div>
-        </div>
-
-        <div class="action-row">
-            <button class="btn-execute" id="btnScan" onclick="startScan()">
-                执行智能剥离 <span class="arrow">→</span>
-            </button>
-            <button class="btn-copy" onclick="generateShareReport()">
-                <span class="icon">📋</span> 复制结果
-            </button>
-        </div>
-
-        <!-- ===== 主预测卡（排名第 1） ===== -->
-        <div class="conclusion-card" id="conclusionCard">
-            <div class="conc-radar">
-                <div class="conc-radar-sweep"></div>
-                <div class="conc-radar-blip b1"></div>
-                <div class="conc-radar-blip b2"></div>
-                <div class="conc-radar-dot"></div>
-            </div>
-
-            <div class="conc-content">
-                <div class="conc-label">
-                    <span class="dot"></span>
-                    下期高危剥离
+        <!-- ===== Tab 1: 预测 ===== -->
+        <div class="tab-page active" id="tab-predict">
+            <div class="draw-section">
+                <div class="draw-info">
+                    <div class="draw-period" id="latestPeriod">加载中...</div>
+                    <div class="draw-date" id="latestDate">--</div>
                 </div>
-                <div class="conc-value" id="concValue">--</div>
-                <div class="conc-meta">
-                    <span>回测胜率 <b id="concRate">--</b></span>
-                    <span>命中 <b id="concHits">--</b></span>
+                <div class="draw-balls" id="latestBallsContainer"></div>
+            </div>
+
+            <div class="config-row">
+                <div class="config-pill">
+                    <span class="lock-tag" id="lockStrategy" onclick="openVIP()">🔒</span>
+                    <select class="config-select" id="selStrategy">
+                        <option value="auto">🤖 AI 智能寻优</option>
+                        <option value="miss">极寒单轨</option>
+                        <option value="combo">双轨共振</option>
+                        <option value="intersect">三轨交集</option>
+                    </select>
                 </div>
-                <div class="conc-extra" id="concExtra">
-                    <span>最大连对 <b id="concMaxWin">--</b></span>
-                    <span>最大连黑 <b id="concMaxLoss">--</b></span>
-                    <span>当前连对 <b id="concCurWin">--</b></span>
+                <div class="config-pill">
+                    <span class="lock-tag" id="lockPeriod" onclick="openVIP()">🔒</span>
+                    <select class="config-select" id="selPeriod">
+                        <option value="30">30 期</option>
+                        <option value="50" selected>50 期</option>
+                        <option value="100">100 期</option>
+                        <option value="200">200 期</option>
+                        <option value="300">300 期</option>
+                    </select>
                 </div>
-                <div class="conc-tags" id="concTags"></div>
-                <button class="conc-detail-btn" id="concDetailBtn" onclick="toggleMainDetail()">
-                    <span>📈 历史回测明细</span><span class="toggle-arrow" id="concDetailArrow">▾</span>
+                <div class="config-pill">
+                    <span class="lock-tag" id="lockCount" onclick="openVIP()">🔒</span>
+                    <select class="config-select" id="selCount">
+                        <option value="1">杀 1</option>
+                        <option value="2">杀 2</option>
+                        <option value="3">杀 3</option>
+                    </select>
+                </div>
+            </div>
+
+            <div class="cardcount-row">
+                <span class="cc-label">🃏 预测卡数量</span>
+                <div class="cc-pills" id="ccPills">
+                    <button class="cc-pill" data-n="1">1</button>
+                    <button class="cc-pill" data-n="2">2</button>
+                    <button class="cc-pill active" data-n="3">3</button>
+                    <button class="cc-pill" data-n="5">5</button>
+                    <button class="cc-pill" data-n="8">8</button>
+                </div>
+            </div>
+
+            <div class="action-row">
+                <button class="btn-execute" id="btnScan" onclick="startScan()">
+                    执行智能剥离 <span class="arrow">→</span>
                 </button>
-                <div class="conc-detail" id="concDetail"></div>
+                <button class="btn-copy" onclick="generateShareReport()">
+                    <span class="icon">📋</span> 复制结果
+                </button>
             </div>
-            <div class="conc-footer">
-                <span class="conc-watermark">📢 本数据由鹰眼通智能剥离器演算分析统计</span>
-                <span id="concPeriod">第 -- 期</span>
+
+            <div class="conclusion-card" id="conclusionCard">
+                <div class="conc-radar">
+                    <div class="conc-radar-sweep"></div>
+                    <div class="conc-radar-blip b1"></div>
+                    <div class="conc-radar-blip b2"></div>
+                    <div class="conc-radar-dot"></div>
+                </div>
+                <div class="conc-content">
+                    <div class="conc-label">
+                        <span class="dot"></span>
+                        下期高危剥离
+                    </div>
+                    <div class="conc-value" id="concValue">--</div>
+                    <div class="conc-meta">
+                        <span>回测胜率 <b id="concRate">--</b></span>
+                        <span>命中 <b id="concHits">--</b></span>
+                    </div>
+                    <div class="conc-extra" id="concExtra">
+                        <span>最大连对 <b id="concMaxWin">--</b></span>
+                        <span>最大连黑 <b id="concMaxLoss">--</b></span>
+                        <span>当前连对 <b id="concCurWin">--</b></span>
+                    </div>
+                    <div class="conc-tags" id="concTags"></div>
+                    <button class="conc-detail-btn" id="concDetailBtn" onclick="toggleMainDetail()">
+                        <span>📈 历史回测明细</span><span class="toggle-arrow" id="concDetailArrow">▾</span>
+                    </button>
+                    <div class="conc-detail" id="concDetail"></div>
+                </div>
+                <div class="conc-footer">
+                    <span class="conc-watermark">📢 鹰眼通 AI 演算统计</span>
+                    <span id="concPeriod">第 -- 期</span>
+                </div>
             </div>
+
+            <div id="subCardsContainer"></div>
         </div>
 
-        <!-- ===== 次级预测卡容器 ===== -->
-        <div id="subCardsContainer"></div>
-
-        <div class="detail-section">
-            <button class="detail-toggle" id="detailToggle" onclick="toggleDetail()">
-                <span>全部 12 项明细 · 支持勾选组合过滤</span>
-                <span class="toggle-arrow">▾</span>
-            </button>
-            <div class="detail-list" id="detailList">
+        <!-- ===== Tab 2: 明细 ===== -->
+        <div class="tab-page" id="tab-detail">
+            <div class="detail-section">
+                <div class="section-title">全部 12 项杀号策略</div>
                 <div class="kill-list" id="killList"></div>
-
-                <!-- ===== 组合过滤工具 ===== -->
-                <div class="combo-panel" id="comboPanel">
-                    <div class="combo-panel-header">
-                        <span class="combo-panel-title">🎯 组合过滤 · 交叉出纯号码</span>
-                        <span class="combo-selected-count" id="comboSelectedCount">已选 0 项</span>
-                    </div>
-                    <div class="combo-toolbar">
-                        <button class="combo-btn" onclick="recommendTop(5)">推荐 Top5</button>
-                        <button class="combo-btn" onclick="recommendTop(10)">推荐 Top10</button>
-                        <button class="combo-btn" onclick="clearCombo()">清空</button>
-                        <button class="combo-btn primary" onclick="executeComboFilter()">交叉过滤</button>
-                    </div>
-                    <div class="combo-result" id="comboResult">
-                        <div style="color:var(--dim);font-size:12px;text-align:center;padding:14px 0;">
-                            请在上方勾选杀项，或点击「推荐 Top5 / Top10」自动筛选
-                        </div>
-                    </div>
-                    <div class="combo-rec-header">💡 智能推荐组合 · 胜率排名前 8</div>
-                    <div class="combo-rec-list" id="comboRecommendList">
-                        <div style="color:var(--dim);font-size:12px;text-align:center;padding:8px;">计算中...</div>
-                    </div>
-                </div>
-                <!-- ===== /组合过滤工具 ===== -->
-
             </div>
             <div class="vip-overlay" id="vipOverlay">
                 <div class="vip-title">🔒 双数期专属加密</div>
@@ -932,59 +1426,132 @@
             </div>
         </div>
 
-        <div class="footer-disclaimer">
-            <div class="footer-meta">
-                <span>Matrix v2.8.0</span>
-                <span>·</span>
-                <span>Rolling Window</span>
+        <!-- ===== Tab 3: 组合 ===== -->
+        <div class="tab-page" id="tab-combo">
+            <div class="combo-panel">
+                <div class="combo-panel-header">
+                    <span class="combo-panel-title">🎯 组合过滤 · 交叉出纯号码</span>
+                    <span class="combo-selected-count" id="comboSelectedCount">已选 0 项</span>
+                </div>
+                <div class="combo-toolbar">
+                    <button class="combo-btn" onclick="recommendTop(5)">推荐 Top5</button>
+                    <button class="combo-btn" onclick="recommendTop(10)">推荐 Top10</button>
+                    <button class="combo-btn" onclick="clearCombo()">清空</button>
+                    <button class="combo-btn primary" onclick="executeComboFilter()">交叉过滤</button>
+                </div>
+                <div class="combo-result" id="comboResult">
+                    <div style="color:var(--dim);font-size:11px;text-align:center;padding:14px 0;font-family:var(--mono);">
+                        请先在「明细」页勾选杀项，或点击「推荐 Top5 / Top10」自动筛选
+                    </div>
+                </div>
+                <div class="combo-rec-header">💡 智能推荐组合 · 胜率排名前 8</div>
+                <div class="combo-rec-list" id="comboRecommendList">
+                    <div style="color:var(--dim);font-size:11px;text-align:center;padding:8px;font-family:var(--mono);">计算中...</div>
+                </div>
             </div>
-            ⚠️ 免责声明：以上资料預測仅供參考及研究用途，不构成任何实质性建议。
+        </div>
+
+        <!-- ===== Tab 4: 我的 ===== -->
+        <div class="tab-page" id="tab-me">
+            <div class="me-page">
+                <div class="section-title">账户与权限</div>
+                <div class="me-card">
+                    <div class="me-row">
+                        <span class="k">VIP 状态</span>
+                        <span class="v no" id="meVipStatus">未解锁</span>
+                    </div>
+                    <div class="me-row">
+                        <span class="k">到期时间</span>
+                        <span class="v" id="meVipExpire">--</span>
+                    </div>
+                    <div class="me-row">
+                        <span class="k">单期/双期规则</span>
+                        <span class="v" style="color:var(--text-2);font-size:11px;">单期免费 · 双期VIP</span>
+                    </div>
+                    <div class="me-row">
+                        <span class="k">组合过滤权限</span>
+                        <span class="v" id="meComboStatus">--</span>
+                    </div>
+                </div>
+                <div class="me-card" style="text-align:center;">
+                    <div style="font-size:12px;color:var(--text-2);margin-bottom:12px;font-family:var(--mono);">输入卡密解锁双期核心数据</div>
+                    <input type="text" id="vipCardInput" class="vip-input" placeholder="请输入卡密" autocomplete="off">
+                    <button class="btn-unlock" style="width:100%;padding:12px;font-size:13px;" id="vipVerifyBtn" onclick="verifyCard()">立即验证并解锁</button>
+                </div>
+                <div class="footer-disclaimer">
+                    <div class="footer-meta">
+                        <span>MATRIX v3.1.0</span>
+                        <span>·</span>
+                        <span>AI STRATEGY</span>
+                    </div>
+                    ⚠️ 免责声明：以上资料預測仅供參考及研究用途，不构成任何实质性建议。
+                </div>
+            </div>
         </div>
     </div>
 
+    <!-- ===== 底部导航 ===== -->
+    <div class="bottom-nav">
+        <div class="nav-item active" data-tab="predict" onclick="switchTab('predict')">
+            <span class="nav-icon">🎯</span>
+            <span class="nav-label">预测</span>
+        </div>
+        <div class="nav-item" data-tab="detail" onclick="switchTab('detail')">
+            <span class="nav-icon">📊</span>
+            <span class="nav-label">明细</span>
+        </div>
+        <div class="nav-item" data-tab="combo" onclick="switchTab('combo')">
+            <span class="nav-icon">🧩</span>
+            <span class="nav-label">组合</span>
+        </div>
+        <div class="nav-item" data-tab="me" onclick="switchTab('me')">
+            <span class="nav-icon">👤</span>
+            <span class="nav-label">我的</span>
+        </div>
+    </div>
+
+    <!-- ===== VIP 弹窗 ===== -->
     <div id="vipModal" class="vip-modal">
         <div class="vip-modal-content">
             <div class="vip-modal-close" onclick="document.getElementById('vipModal').classList.remove('show')">×</div>
-            <div style="color: var(--danger); font-size: 17px; font-weight: 900; margin-bottom: 10px;">🔒 升级 VIP 权限</div>
-            <div style="font-size: 12px; color: var(--dim); margin-bottom: 18px; line-height: 1.7;">
+            <div style="color: var(--orange); font-size: 16px; font-weight: 900; margin-bottom: 10px; text-shadow: 0 0 12px rgba(255,107,53,0.5);">🔒 升级 VIP 权限</div>
+            <div style="font-size: 11px; color: var(--text-2); margin-bottom: 18px; line-height: 1.8; font-family: var(--mono);">
                 单期数全部功能免费使用。<br>
                 双期数（偶数期）核心预测数据为 VIP 专享，<br>
                 输入卡密即可解锁。
             </div>
-            <input type="text" id="vipCardInput" class="vip-input" placeholder="请输入卡密" autocomplete="off">
-            <button class="btn-unlock" style="width: 100%; padding: 12px; font-size: 14px;" id="vipVerifyBtn" onclick="verifyCard()">立即验证并解锁</button>
+            <input type="text" id="vipCardInputModal" class="vip-input" placeholder="请输入卡密" autocomplete="off">
+            <button class="btn-unlock" style="width: 100%; padding: 12px; font-size: 13px;" id="vipVerifyBtnModal" onclick="verifyCard(true)">立即验证并解锁</button>
         </div>
     </div>
 
     <script>
         // ============================================================
-        //  VIP 网络验证配置（已完美对齐你的 Worker 后端代码）
+        //  VIP 配置
         // ============================================================
         const VIP_CONFIG = {
-            // 你的 Worker 实际处理验证的路径
             apiUrl: 'https://winter-night-ffc5.vivibeauty01.workers.dev/verify',
             method: 'GET',
-            
-            // 直接解析后端返回的 { ok: true/false, msg: "..." }
             parseResponse: (data) => {
-                if (data && data.ok === true) {
-                    return { ok: true, token: 'vip-ok' };
-                }
+                if (data && data.ok === true) return { ok: true, token: 'vip-ok' };
                 return { ok: false, msg: (data && data.msg) ? data.msg : '卡密无效' };
             },
             tokenKey: 'quantum_vip_token',
-            deviceKey: 'quantum_device_id'
+            deviceKey: 'quantum_device_id',
+            expireKey: 'quantum_vip_expire',
+            defaultDays: 30
         };
 
-        function getDeviceId() {
-            let id = localStorage.getItem(VIP_CONFIG.deviceKey);
-            if (!id) {
-                id = (crypto.randomUUID
-                    ? crypto.randomUUID()
-                    : 'dev-' + Date.now() + '-' + Math.random().toString(36).slice(2));
-                localStorage.setItem(VIP_CONFIG.deviceKey, id);
+        function isVipTokenValid() {
+            const token = localStorage.getItem(VIP_CONFIG.tokenKey);
+            if (!token) return false;
+            const expire = localStorage.getItem(VIP_CONFIG.expireKey);
+            if (expire && Date.now() > parseInt(expire, 10)) {
+                localStorage.removeItem(VIP_CONFIG.tokenKey);
+                localStorage.removeItem(VIP_CONFIG.expireKey);
+                return false;
             }
-            return id;
+            return true;
         }
 
         function showToast(msg, type = 'error') {
@@ -996,7 +1563,7 @@
         }
 
         const DATA_URL = 'https://neyetone.github.io/macsha/history.json';
-        
+
         const zodiacToNumbers={"鼠":[7,19,31,43],"牛":[6,18,30,42],"虎":[5,17,29,41],"兔":[4,16,28,40],"龙":[3,15,27,39],"蛇":[2,14,26,38],"马":[1,13,25,37,49],"羊":[12,24,36,48],"猴":[11,23,35,47],"鸡":[10,22,34,46],"狗":[9,21,33,45],"猪":[8,20,32,44]};
         const zodiacKeys=["鼠","牛","虎","兔","龙","蛇","马","羊","猴","鸡","狗","猪"];
         const redWave=[1,2,7,8,12,13,18,19,23,24,29,30,34,35,40,45,46];
@@ -1015,17 +1582,8 @@
         function getHeadParity(n) { let head = Math.floor(n/10); let parity = (n%2 !== 0) ? "单" : "双"; return head + "头" + parity; }
 
         let SEQ = [];
-
-        (function initVIPFromStorage() {
-            const storedToken = localStorage.getItem(VIP_CONFIG.tokenKey);
-            if (!storedToken) {
-                localStorage.removeItem('quantum_vip_auth');
-            }
-        })();
-        let isVIP = !!(localStorage.getItem(VIP_CONFIG.tokenKey));
-
+        let isVIP = isVipTokenValid();
         let currentReportData = null;
-
         let currentNeedVIP = false;
         let currentIsEvenPeriod = false;
         let vipPromptShown = false;
@@ -1067,6 +1625,7 @@
 
         function initVIPUI() {
             updateAccessUI(false);
+            refreshMePage();
         }
 
         function updateAccessUI(isEvenPeriod) {
@@ -1077,6 +1636,37 @@
                 const el = document.getElementById(id);
                 if (el) el.style.display = display;
             });
+        }
+
+        function refreshMePage() {
+            const vipStatus = document.getElementById('meVipStatus');
+            const vipExpire = document.getElementById('meVipExpire');
+            const comboStatus = document.getElementById('meComboStatus');
+
+            if (isVIP) {
+                vipStatus.textContent = '已解锁';
+                vipStatus.className = 'v ok';
+                const exp = localStorage.getItem(VIP_CONFIG.expireKey);
+                vipExpire.textContent = exp ? new Date(parseInt(exp,10)).toLocaleString('zh-CN') : '永久';
+                comboStatus.textContent = '已启用';
+                comboStatus.className = 'v ok';
+            } else {
+                vipStatus.textContent = '未解锁';
+                vipStatus.className = 'v no';
+                vipExpire.textContent = '--';
+                comboStatus.textContent = '双期受限';
+                comboStatus.className = 'v no';
+            }
+        }
+
+        function switchTab(name) {
+            document.querySelectorAll('.tab-page').forEach(p => p.classList.remove('active'));
+            document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active'));
+            const page = document.getElementById('tab-' + name);
+            const nav = document.querySelector(`.nav-item[data-tab="${name}"]`);
+            if (page) page.classList.add('active');
+            if (nav) nav.classList.add('active');
+            window.scrollTo({ top: 0, behavior: 'smooth' });
         }
 
         document.getElementById('selStrategy').addEventListener('change', function() {
@@ -1091,10 +1681,18 @@
 
         function openVIP() { document.getElementById('vipModal').classList.add('show'); }
 
-        // ===== 完全匹配后端 Worker 的验证请求 =====
-        async function verifyCard() {
-            const input = document.getElementById('vipCardInput');
-            const btn = document.getElementById('vipVerifyBtn');
+        function ensureComboVip() {
+            if (currentIsEvenPeriod && !isVIP) {
+                showToast('🔒 双数期组合过滤为 VIP 专属，请先解锁', 'error');
+                openVIP();
+                return false;
+            }
+            return true;
+        }
+
+        async function verifyCard(fromModal) {
+            const input = document.getElementById(fromModal ? 'vipCardInputModal' : 'vipCardInput');
+            const btn = document.getElementById(fromModal ? 'vipVerifyBtnModal' : 'vipVerifyBtn');
             const val = (input.value || '').trim();
 
             if (!val) { showToast('请输入卡密', 'error'); return; }
@@ -1104,19 +1702,16 @@
             btn.textContent = '验证中...';
 
             try {
-                // 后端要求 GET 请求，参数名为 key
                 const requestUrl = VIP_CONFIG.apiUrl + '?key=' + encodeURIComponent(val);
-
-                const res = await fetch(requestUrl, {
-                    method: VIP_CONFIG.method
-                });
-
-                const data = await res.json(); // 后端返回 JSON 格式
+                const res = await fetch(requestUrl, { method: VIP_CONFIG.method });
+                const data = await res.json();
                 const result = VIP_CONFIG.parseResponse(data);
 
                 if (res.ok && result.ok) {
                     isVIP = true;
                     localStorage.setItem(VIP_CONFIG.tokenKey, result.token || 'vip-ok');
+                    const expireAt = Date.now() + (VIP_CONFIG.defaultDays * 24 * 60 * 60 * 1000);
+                    localStorage.setItem(VIP_CONFIG.expireKey, String(expireAt));
                     document.getElementById('vipModal').classList.remove('show');
                     input.value = '';
                     initVIPUI();
@@ -1184,14 +1779,12 @@
                     let trend = (normMiss[i] * 0.7) - (normFreq[i] * 0.3);
                     finalScores[i] = (normMiss[i] * 0.5) + (normFreq[i] * 0.3) + (trend * 0.2) + jitter;
                 }
-
                 let s_miss = {}, s_freq = {}, s_trend = {};
                 for(let i=1; i<=49; i++) {
                     s_miss[i] = normMiss[i];
                     s_freq[i] = normFreq[i];
                     s_trend[i] = finalScores[i];
                 }
-
                 let poolSize = targetCount * 4;
                 let p_miss = sortDesc(s_miss).slice(0, poolSize);
                 let p_freq = sortDesc(s_freq).slice(0, poolSize);
@@ -1313,7 +1906,7 @@
 
         function buildStrip(seq, maxLen = 40) {
             if (!seq || !seq.length) {
-                return '<div style="color:var(--dim);font-size:11px;text-align:center;padding:6px;">暂无回测数据</div>';
+                return '<div style="color:var(--dim);font-size:10px;text-align:center;padding:6px;font-family:var(--mono);">暂无回测数据</div>';
             }
             const arr = seq.slice(-maxLen);
             const hits = arr.filter(x => x).length;
@@ -1369,9 +1962,9 @@
             concPeriod.innerText = `第 ${nextPeriodNum} 期`;
 
             if (d.isAuto) {
-                concLabelText.innerHTML = `<span class="dot"></span> AI锁定最高：${primary.title.replace(/剥离$/,'')} (${sName} ${d.paramLen}期)`;
+                concLabelText.innerHTML = `<span class="dot"></span> AI锁定最高：${primary.title} (${sName} ${d.paramLen}期)`;
             } else {
-                concLabelText.innerHTML = `<span class="dot"></span> 最高胜率项：${primary.title.replace(/剥离$/,'')}`;
+                concLabelText.innerHTML = `<span class="dot"></span> 最高胜率项：${primary.title}`;
             }
 
             if (locked) {
@@ -1400,7 +1993,7 @@
 
             const others = d.list.filter(x => x !== primary).slice(0, 3);
             concTags.innerHTML = others.map(x =>
-                `<span class="conc-tag">${x.title.replace(/剥离$/,'')} <b>${x.val.join(',')}</b></span>`
+                `<span class="conc-tag">${x.title} <b>${x.val.join(',')}</b></span>`
             ).join('');
 
             concDetailBtn.style.display = 'flex';
@@ -1421,7 +2014,7 @@
             subWrap.innerHTML = subs.map((item, i) => {
                 const hits = item.stats.hits;
                 const rate = getRate(hits);
-                const rateColor = rate >= 90 ? 'var(--success)' : (rate >= 80 ? 'var(--accent)' : 'var(--danger)');
+                const rateColor = rate >= 90 ? 'var(--neon)' : (rate >= 80 ? 'var(--amber)' : 'var(--red)');
 
                 let countLabel = `杀${d.count}`;
                 if (item.isF5) countLabel = '杀5码';
@@ -1441,8 +2034,8 @@
                         <div><span>胜率</span><b style="color:${rateColor}">${rate}%</b></div>
                         <div><span>命中</span><b>${hits}/${testLen}</b></div>
                         <div><span>最大连对</span><b>${item.stats.maxWin}</b></div>
-                        <div><span>最大连黑</span><b style="color:var(--danger)">${item.stats.maxLoss}</b></div>
-                        <div><span>当前连对</span><b style="color:var(--success)">${item.stats.curWin}</b></div>
+                        <div><span>最大连黑</span><b style="color:var(--red)">${item.stats.maxLoss}</b></div>
+                        <div><span>当前连对</span><b style="color:var(--neon)">${item.stats.curWin}</b></div>
                     </div>
                     <button class="detail-mini-btn" onclick="toggleSubDetail('${uid}')">
                         <span>📈 历史回测明细</span>
@@ -1459,9 +2052,9 @@
             const nums = new Set();
             if (!val || !val.length) return [];
 
-            if (title.includes('生肖')) {
+            if (title.includes('杀肖') || title.includes('生肖')) {
                 val.forEach(z => (zodiacToNumbers[z] || []).forEach(n => nums.add(n)));
-            } else if (title.includes('头数单双')) {
+            } else if (title.includes('头单双') || title.includes('头数单双')) {
                 val.forEach(hp => {
                     const m = String(hp).match(/^(\d)头(单|双)$/);
                     if (!m) return;
@@ -1472,7 +2065,7 @@
                         if ((m[2] === '单' && isOdd) || (m[2] === '双' && !isOdd)) nums.add(n);
                     }
                 });
-            } else if (title.includes('头数')) {
+            } else if (title.includes('杀头') || title.includes('头数')) {
                 val.forEach(h => {
                     const head = parseInt(h);
                     if (isNaN(head)) return;
@@ -1480,7 +2073,7 @@
                         if (n > 0) nums.add(n);
                     }
                 });
-            } else if (title.includes('尾数')) {
+            } else if (title.includes('杀尾') || title.includes('尾数')) {
                 val.forEach(t => {
                     const tail = parseInt(t);
                     if (isNaN(tail)) return;
@@ -1492,9 +2085,9 @@
                 for (let n = 1; n <= 49; n++) {
                     if (val.includes(getHalfWave(n))) nums.add(n);
                 }
-            } else if (title.includes('合数')) {
+            } else if (title.includes('杀合数') || title.includes('合数')) {
                 val.forEach(s => (sumMap[s] || []).forEach(n => nums.add(n)));
-            } else if (title.includes('门数')) {
+            } else if (title.includes('杀一门') || title.includes('门数')) {
                 val.forEach(d => (doorMap[d] || []).forEach(n => nums.add(n)));
             } else if (title.includes('段位')) {
                 val.forEach(s => (segMap[s] || []).forEach(n => nums.add(n)));
@@ -1504,7 +2097,7 @@
                 }
             } else if (title.includes('五行')) {
                 val.forEach(wx => (wuXingMap[wx] || []).forEach(n => nums.add(n)));
-            } else if (title.includes('号码') || title.includes('覆盖')) {
+            } else if (title.includes('五码') || title.includes('十码') || title.includes('号码') || title.includes('覆盖')) {
                 val.forEach(v => {
                     const n = typeof v === 'number' ? v : parseInt(v);
                     if (n >= 1 && n <= 49) nums.add(n);
@@ -1514,6 +2107,17 @@
         }
 
         function onComboCheckChange() {
+            if (!ensureComboVip()) {
+                const cbs = document.querySelectorAll('.kill-checkbox-input');
+                cbs.forEach(cb => {
+                    if (cb.checked && !comboSelected.has(parseInt(cb.dataset.idx))) {
+                        cb.checked = false;
+                        const item = cb.closest('.kill-item');
+                        if (item) item.classList.remove('selected');
+                    }
+                });
+                return;
+            }
             const cbs = document.querySelectorAll('.kill-checkbox-input');
             comboSelected.clear();
             cbs.forEach(cb => {
@@ -1537,7 +2141,7 @@
                 (item.numSet || []).forEach(n => union.add(n));
                 const rate = currentTestLen > 0 ? (item.stats.hits / currentTestLen) : 0;
                 rateProduct *= rate;
-                names.push(item.title.replace(/剥离$/,''));
+                names.push(item.title);
             });
 
             const remaining = [];
@@ -1560,7 +2164,7 @@
 
             const state = computeComboState();
             if (!state) {
-                resultEl.innerHTML = '<div style="color:var(--dim);font-size:12px;text-align:center;padding:14px 0;">请在上方勾选杀项，或点击「推荐 Top5 / Top10」自动筛选</div>';
+                resultEl.innerHTML = '<div style="color:var(--dim);font-size:11px;text-align:center;padding:14px 0;font-family:var(--mono);">请先在「明细」页勾选杀项，或点击「推荐 Top5 / Top10」自动筛选</div>';
                 return;
             }
 
@@ -1575,7 +2179,7 @@
                     <div>已杀组合：<b>${state.names.join(' + ')}</b></div>
                     <div>估算组合胜率：<span class="hit-rate">${state.ratePct}%</span> &nbsp;·&nbsp; 剩余纯号码：<b>${state.remaining.length}</b> 个</div>
                 </div>
-                <div class="result-balls">${ballsHtml || '<span style="color:var(--danger);font-weight:700;font-size:12px;">⚠️ 全部杀光，请减少勾选</span>'}</div>
+                <div class="result-balls">${ballsHtml || '<span style="color:var(--red);font-weight:800;font-size:11px;font-family:var(--mono);">⚠️ 全部杀光，请减少勾选</span>'}</div>
                 ${state.remaining.length ? '<button class="combo-copy-btn" onclick="copyComboResult()">📋 一键复制该结果</button>' : ''}
             `;
 
@@ -1585,6 +2189,7 @@
         }
 
         function copyComboResult() {
+            if (!ensureComboVip()) return;
             const state = computeComboState();
             if (!state) {
                 showToast('请先勾选杀项或生成组合结果', 'error');
@@ -1594,22 +2199,26 @@
             const period = d ? d.period : '--';
             const balls = state.remaining.map(n => n < 10 ? '0'+n : n).join(' ');
             const text =
-                `🎯【鹰眼通 · 组合过滤结果】第 ${period} 期\n\n` +
-                `🔗 已杀组合：${state.names.join(' + ')}\n` +
-                `📊 估算组合胜率：${state.ratePct}%\n` +
-                `✅ 剩余纯号码（${state.remaining.length} 个）：\n${balls || '无'}\n\n` +
-                `⚠️ 数据基于历史概率统计，仅供研究参考。`;
+                `━━━━━━━━━━━━━━━━━━\n` +
+                `鹰眼通 · 组合过滤结果\n` +
+                `━━━━━━━━━━━━━━━━━━\n` +
+                `期号：第 ${period} 期\n` +
+                `已杀组合：${state.names.join(' + ')}\n` +
+                `估算胜率：${state.ratePct}%\n` +
+                `剩余纯号码（${state.remaining.length} 个）：\n${balls || '无'}\n` +
+                `━━━━━━━━━━━━━━━━━━\n` +
+                `数据基于历史概率统计，仅供研究参考。`;
             copyToClipboard(text, '✅ 组合过滤结果已复制');
         }
 
         function executeComboFilter() {
+            if (!ensureComboVip()) return;
             if (comboSelected.size === 0) {
-                showToast('请先勾选至少 1 项杀号', 'error');
+                showToast('请先在「明细」页勾选至少 1 项杀号', 'error');
+                switchTab('detail');
                 return;
             }
             updateComboResult(true);
-            const el = document.getElementById('comboResult');
-            if (el) el.scrollIntoView({ behavior: 'smooth', block: 'center' });
             showToast('✅ 交叉过滤完成，纯号码已生成', 'success');
         }
 
@@ -1658,18 +2267,18 @@
             if (!listEl) return;
 
             if (isComboLocked) {
-                listEl.innerHTML = '<div style="color:var(--dim);font-size:12px;text-align:center;padding:10px;">🔒 VIP 解锁后可查看推荐组合</div>';
+                listEl.innerHTML = '<div style="color:var(--dim);font-size:11px;text-align:center;padding:10px;font-family:var(--mono);">🔒 VIP 解锁后可查看推荐组合</div>';
                 return;
             }
 
             const combos = generateCombos();
             if (combos.length === 0) {
-                listEl.innerHTML = '<div style="color:var(--dim);font-size:12px;text-align:center;padding:10px;">暂无可用组合</div>';
+                listEl.innerHTML = '<div style="color:var(--dim);font-size:11px;text-align:center;padding:10px;font-family:var(--mono);">暂无可用组合</div>';
                 return;
             }
 
             listEl.innerHTML = combos.map((c, i) => {
-                const names = c.idxs.map(idx => currentRenderList[idx].title.replace(/剥离$/,'')).join(' + ');
+                const names = c.idxs.map(idx => currentRenderList[idx].title).join(' + ');
                 return `<div class="combo-rec-item" onclick="applyCombo([${c.idxs.join(',')}])">
                     <div class="combo-rec-rank">#${i+1}</div>
                     <div class="combo-rec-info">
@@ -1682,6 +2291,7 @@
         }
 
         function applyCombo(idxs) {
+            if (!ensureComboVip()) return;
             const idSet = new Set(idxs.map(Number));
             document.querySelectorAll('.kill-checkbox-input').forEach(cb => {
                 const idx = parseInt(cb.dataset.idx);
@@ -1695,6 +2305,7 @@
         }
 
         function recommendTop(k) {
+            if (!ensureComboVip()) return;
             if (!currentRenderList.length) { showToast('暂无数据', 'error'); return; }
             const sorted = currentRenderList
                 .map((it, idx) => ({ idx, rate: it.stats.hits / currentTestLen }))
@@ -1705,9 +2316,11 @@
         }
 
         function clearCombo() {
+            if (!ensureComboVip()) return;
             applyCombo([]);
         }
 
+        // ===== 新版复制报告 =====
         function generateShareReport() {
             if (!currentReportData) {
                 showToast('请先执行剥离计算再复制', 'error');
@@ -1717,13 +2330,20 @@
             let text = '';
 
             if (d.locked) {
-                text = `🔒【鹰眼通 AI 演算•大数据】第 ${d.period} 期\n\n系统检测到本期为双数期，已触发核心加密保护机制。\n🔥 高位剥离数据仅限 VIP 专属查看。\n\n👉 升级 VIP 解锁精准杀号与算法模型。\n#鹰眼通AI #量化预测 #数据加密`;
+                text =
+                    `━━━━━━━━━━━━━━━━━━\n` +
+                    `鹰眼通 AI 演算报告\n` +
+                    `━━━━━━━━━━━━━━━━━━\n` +
+                    `期号：第 ${d.period} 期\n` +
+                    `状态：🔒 双数期加密保护\n\n` +
+                    `系统检测到本期为双数期，核心数据仅限 VIP 查看。\n` +
+                    `升级 VIP 解锁精准杀号与算法模型。\n` +
+                    `━━━━━━━━━━━━━━━━━━`;
                 copyToClipboard(text, '✅ 已复制加密提示');
                 return;
             }
 
-            const cardCount = getCardCount();
-            const cards = d.list.slice(0, cardCount);
+            const cards = d.list;
 
             let cardText = '';
             cards.forEach((item, i) => {
@@ -1734,11 +2354,9 @@
                 if (item.isF5) countLabel = '杀5码';
                 if (item.isF10) countLabel = '杀10码';
 
-                cardText += `【${i + 1}】${item.title.replace(/剥离$/,'')} (${countLabel})\n`;
-                cardText += `🎯 杀号：${item.val.join(', ')}\n`;
-                cardText += `📊 胜率 ${rate}% | 命中 ${hits}/${d.testLen}\n`;
-                cardText += `🔁 最大连对 ${item.stats.maxWin} | 最大连黑 ${item.stats.maxLoss} | 当前连对 ${item.stats.curWin}\n`;
-                cardText += `───────────────\n`;
+                cardText += `${i + 1}. ${item.title} · 胜率 ${rate}% · 命中 ${hits}/${d.testLen}\n`;
+                cardText += `   杀号：${item.val.join(', ')}\n`;
+                cardText += `   连对 ${item.stats.maxWin} / 连黑 ${item.stats.maxLoss} / 当前 ${item.stats.curWin}\n`;
             });
 
             let comboText = '';
@@ -1746,102 +2364,173 @@
             if (comboState) {
                 const balls = comboState.remaining.map(n => n < 10 ? '0'+n : n).join(' ');
                 comboText =
-                    `\n🎯【组合过滤结果】\n` +
-                    `🔗 已杀组合：${comboState.names.join(' + ')}\n` +
-                    `📊 估算组合胜率：${comboState.ratePct}%\n` +
-                    `✅ 剩余纯号码（${comboState.remaining.length} 个）：\n${balls || '无'}\n`;
+                    `\n━━━━━━━━━━━━━━━━━━\n` +
+                    `【组合过滤】\n` +
+                    `已杀：${comboState.names.join(' + ')}\n` +
+                    `胜率：${comboState.ratePct}% · 剩余 ${comboState.remaining.length} 码\n` +
+                    `${balls || '无'}\n`;
             }
 
             const primary = d.primary;
             const primaryRate = ((primary.stats.hits / d.testLen) * 100).toFixed(1);
 
-            text = `🔥【鹰眼通 AI 演算•大数据】第 ${d.period} 期高危剥离报告\n\n` +
-                   `⚙️ 算法引擎：多因子滚动窗口回测 (近 ${d.testLen} 期)\n` +
-                   `🧠 策略模型：${d.strategyName}\n\n` +
-                   `🌟 胜率最高项：${primary.title.replace(/剥离$/,'')} -> ${primary.val.join(', ')} (胜率 ${primaryRate}%)\n\n` +
-                   `📌 预测卡 TOP${cards.length} 明细：\n\n` +
-                   cardText +
-                   comboText +
-                   `\n⚠️ 数据基于历史概率统计，仅供研究参考。\n` +
-                   `💬 长期稳定验证 / 解锁高级算法，请联系客服TG✈️@neyetone。`;
+            text =
+                `━━━━━━━━━━━━━━━━━━\n` +
+                `鹰眼通 AI 演算报告\n` +
+                `━━━━━━━━━━━━━━━━━━\n` +
+                `期号：第 ${d.period} 期\n` +
+                `模型：${d.strategyName}\n` +
+                `回测：近 ${d.testLen} 期\n\n` +
+                `【TOP 12 杀号策略】\n` +
+                cardText +
+                comboText +
+                `\n━━━━━━━━━━━━━━━━━━\n` +
+                `数据基于历史概率统计，仅供研究参考。\n` +
+                `TG：@neyetone`;
 
-            copyToClipboard(text, '✅ 完整推文已复制，快去发帖吧！');
+            copyToClipboard(text, '✅ 完整报告已复制');
+        }
+
+        // ===== AI 跑数弹窗 =====
+        function sleep(ms) { return new Promise(r => setTimeout(r, ms)); }
+
+        async function runAIWithModal() {
+            const modal = document.getElementById('calcModal');
+            const progressBar = document.getElementById('progressBar');
+            const logsContainer = document.getElementById('calcLogs');
+            const aiResult = document.getElementById('aiResult');
+            const aiResultMain = document.getElementById('aiResultMain');
+            const aiResultSub = document.getElementById('aiResultSub');
+
+            document.getElementById('calcStrategyName').innerText = 'AI Grid Search';
+            logsContainer.innerHTML = '';
+            progressBar.style.width = '0%';
+            aiResult.classList.remove('show');
+            modal.classList.add('show');
+
+            const logs = [
+                { text: "> [SYS] 连接 AI 分析引擎...", type: "" },
+                { text: "> [SYNC] 拉取历史开奖数据...", type: "log-sys" },
+                { text: "> [DATA] 数据清洗与格式校验...", type: "log-success" },
+                { text: "> [AI-CORE] 启动多维网格搜索...", type: "log-warn" },
+                { text: "> [SEARCH] 并发回测单轨 / 双轨 / 三轨矩阵...", type: "log-warn" },
+                { text: "> [COMPUTE] 多周期历史回测与胜率计算...", type: "log-danger" },
+                { text: "> [OPTIMIZE] 深度对比不同策略绝对胜率...", type: "log-danger" },
+                { text: "> [LOCK] AI 已锁定最高胜率组合.", type: "log-success" }
+            ];
+
+            // 逐条打日志，同时真实计算
+            let optimal = null;
+            const calcPromise = (async () => {
+                await sleep(600);
+                optimal = findOptimalParam();
+            })();
+
+            for (let i = 0; i < logs.length; i++) {
+                const p = document.createElement('div');
+                p.className = logs[i].type;
+                p.innerHTML = logs[i].text;
+                logsContainer.appendChild(p);
+                logsContainer.scrollTop = logsContainer.scrollHeight;
+                progressBar.style.width = ((i + 1) / logs.length * 100) + '%';
+                await sleep(380);
+            }
+
+            await calcPromise;
+            if (!optimal) {
+                optimal = { bestStrategy: 'miss', bestPeriod: 50, bestRate: '0.0' };
+            }
+
+            const sNameMap = { miss: '极寒单轨', combo: '双轨共振', intersect: '三轨交集' };
+            const sName = sNameMap[optimal.bestStrategy] || '极寒单轨';
+
+            aiResultMain.innerText = `${sName} · ${optimal.bestPeriod}期`;
+            aiResultSub.innerText = `预估胜率 ${optimal.bestRate}%`;
+            aiResult.classList.add('show');
+
+            await sleep(1800);
+            modal.classList.remove('show');
+
+            return optimal;
         }
 
         async function startScan() {
             const btn = document.getElementById('btnScan');
-            const modal = document.getElementById('calcModal');
-            const progressBar = document.getElementById('progressBar');
-            const logsContainer = document.getElementById('calcLogs');
-            const strategy = document.getElementById('selStrategy').value;
-
-            document.getElementById('vipModal').classList.remove('show');
-            modal.classList.add('show');
-            progressBar.style.width = '0%';
-            logsContainer.innerHTML = '';
             btn.disabled = true;
 
-            let strategyName = 'AI Grid Search';
-            if (strategy === 'intersect') strategyName = 'Strict Intersect';
-            else if (strategy === 'combo') strategyName = 'Dual Track Combo';
-            else if (strategy === 'miss') strategyName = 'Single Miss Track';
-
-            document.getElementById('calcStrategyName').innerText = strategyName;
-
-            const logs = [
-                { text: "> [SYS] 建立数据分析连接...", type: "" },
-                { text: "> [SYNC] 拉取最新历史开奖数据...", type: "log-sys" },
-                { text: "> [DATA] 数据清洗完毕，执行格式校验.", type: "log-success" },
-                { text: "> [AI-CORE] 启动多维网格搜索模块...", type: "log-warn" },
-                { text: `> [SEARCH] 并发回测单轨、双轨、三轨算法矩阵...`, type: "log-warn" },
-                { text: "> [COMPUTE] 执行多周期历史回测与胜率计算...", type: "log-danger" },
-                { text: "> [OPTIMIZE] 深度对比不同策略与周期的绝对胜率...", type: "log-danger" },
-                { text: "> [DONE] 矩阵计算完毕，AI已锁定最高胜率组合.", type: "log-success" }
-            ];
-
-            let logIndex = 0;
-            const logTimer = setInterval(() => {
-                if (logIndex < logs.length) {
-                    const p = document.createElement('div');
-                    p.className = logs[logIndex].type;
-                    p.innerHTML = logs[logIndex].text;
-                    logsContainer.appendChild(p);
-                    logsContainer.scrollTop = logsContainer.scrollHeight;
-                    progressBar.style.width = ((logIndex + 1) / logs.length * 100) + '%';
-                    logIndex++;
-                } else {
-                    clearInterval(logTimer);
-                }
-            }, 200);
-
             try {
-                const fetchPromise = fetch(DATA_URL + '?t=' + Date.now(), { cache: 'no-store' }).then(res => res.json());
-                const [raw, _] = await Promise.all([fetchPromise, new Promise(r => setTimeout(r, 1500))]);
+                const strategySel = document.getElementById('selStrategy').value;
 
-                SEQ = raw.map(x => ({
-                    period: x.period || x.issue,
-                    num: parseInt(x.num || x.number),
-                    date: x.date || x.time || x.openTime || null,
-                    flat: x.flat || x.codes || x.nums || null
-                })).filter(x => x.period && x.num > 0);
+                if (strategySel === 'auto') {
+                    // AI 寻优：走带弹窗的跑数
+                    const optimal = await runAIWithModal();
 
-                clearInterval(logTimer);
-                progressBar.style.width = '100%';
-                logsContainer.innerHTML = '<div class="log-success">> [SUCCESS] 数据同步与 AI 参数寻优完成！</div>';
+                    document.getElementById('selStrategy').value = optimal.bestStrategy;
+                    document.getElementById('selPeriod').value = optimal.bestPeriod.toString();
 
-                renderLatestResult();
-                renderDashboard();
+                    // 确保数据已加载
+                    if (SEQ.length === 0) {
+                        await loadData();
+                    }
+                    renderLatestResult();
+                    renderDashboard(true);
+                } else {
+                    // 普通策略：走 calcModal
+                    const modal = document.getElementById('calcModal');
+                    const progressBar = document.getElementById('progressBar');
+                    const logsContainer = document.getElementById('calcLogs');
+                    const aiResult = document.getElementById('aiResult');
 
-            } catch (e) {
-                clearInterval(logTimer);
-                logsContainer.innerHTML = `<div class="log-danger">> [ERR] 数据同步失败，请检查网络或数据格式。</div>`;
-                console.error("数据加载失败:", e);
-            } finally {
-                setTimeout(() => {
+                    aiResult.classList.remove('show');
+                    document.getElementById('calcStrategyName').innerText = 'Matrix Core';
+                    modal.classList.add('show');
+                    progressBar.style.width = '0%';
+                    logsContainer.innerHTML = '';
+
+                    const logs = [
+                        { text: "> [SYS] 建立数据分析连接...", type: "" },
+                        { text: "> [SYNC] 拉取最新历史开奖数据...", type: "log-sys" },
+                        { text: "> [DATA] 数据清洗完毕，执行格式校验.", type: "log-success" },
+                        { text: "> [COMPUTE] 执行多周期历史回测与胜率计算...", type: "log-danger" },
+                        { text: "> [DONE] 矩阵计算完毕.", type: "log-success" }
+                    ];
+
+                    for (let i = 0; i < logs.length; i++) {
+                        const p = document.createElement('div');
+                        p.className = logs[i].type;
+                        p.innerHTML = logs[i].text;
+                        logsContainer.appendChild(p);
+                        logsContainer.scrollTop = logsContainer.scrollHeight;
+                        progressBar.style.width = ((i + 1) / logs.length * 100) + '%';
+                        await sleep(220);
+                    }
+
+                    if (SEQ.length === 0) {
+                        await loadData();
+                    }
+                    await sleep(300);
                     modal.classList.remove('show');
-                    btn.disabled = false;
-                }, 500);
+
+                    renderLatestResult();
+                    renderDashboard();
+                }
+            } catch (e) {
+                console.error(e);
+                showToast('❌ 数据同步失败，请稍后重试', 'error');
+                document.getElementById('calcModal').classList.remove('show');
+            } finally {
+                btn.disabled = false;
             }
+        }
+
+        async function loadData() {
+            const raw = await fetch(DATA_URL + '?t=' + Date.now(), { cache: 'no-store' }).then(res => res.json());
+            SEQ = raw.map(x => ({
+                period: x.period || x.issue,
+                num: parseInt(x.num || x.number),
+                date: x.date || x.time || x.openTime || null,
+                flat: x.flat || x.codes || x.nums || null
+            })).filter(x => x.period && x.num > 0);
         }
 
         function renderLatestResult() {
@@ -1881,17 +2570,10 @@
             document.getElementById('latestBallsContainer').innerHTML = ballsHtml;
         }
 
-        function toggleDetail() {
-            const list = document.getElementById('detailList');
-            const btn = document.getElementById('detailToggle');
-            list.classList.toggle('open');
-            btn.classList.toggle('open');
-        }
-
         function findOptimalParam() {
             const count = parseInt(document.getElementById('selCount').value) || 1;
             const strategies = (isVIP || !currentIsEvenPeriod) ? ['miss', 'combo', 'intersect'] : ['miss'];
-            
+
             const maxAvailable = SEQ.length - 10;
             let periods = [50, 100, 200, 300].filter(p => p <= maxAvailable);
             if (periods.length === 0) periods = [maxAvailable];
@@ -1905,7 +2587,6 @@
                     let start = SEQ.length - len;
                     if (start < 10) start = 10;
                     const actualTestLen = SEQ.length - start;
-                    
                     if (actualTestLen <= 0) continue;
 
                     let hits = 0;
@@ -1917,12 +2598,10 @@
                         const pools = calcScores(past, strat, 5, histKN5, true);
                         const kNums = pools.killNums;
                         histKN5 = histKN5.concat(kNums).slice(-COOLDOWN_NUM);
-                        
                         if (!kNums.includes(real)) hits++;
                     }
-                    
+
                     const rate = (hits / actualTestLen) * 100;
-                    
                     if (rate > bestRate + 0.01) {
                         bestRate = rate;
                         bestStrategy = strat;
@@ -1938,7 +2617,7 @@
             return { bestStrategy, bestPeriod, bestRate: bestRate.toFixed(1) };
         }
 
-        function renderDashboard() {
+        function renderDashboard(skipAutoToast) {
             if (SEQ.length === 0) return;
 
             comboSelected.clear();
@@ -1952,23 +2631,14 @@
             let strategy = document.getElementById('selStrategy').value;
             let testLen = parseInt(document.getElementById('selPeriod').value);
             const count = parseInt(document.getElementById('selCount').value) || 1;
-            
-            let isAutoTriggered = false;
 
+            // 若策略仍是 auto（首次加载），静默寻优
             if (strategy === 'auto') {
-                isAutoTriggered = true;
                 const optimal = findOptimalParam();
-                
                 document.getElementById('selStrategy').value = optimal.bestStrategy;
                 document.getElementById('selPeriod').value = optimal.bestPeriod.toString();
-                
                 strategy = optimal.bestStrategy;
                 testLen = optimal.bestPeriod;
-
-                setTimeout(() => {
-                    let sName = strategy === 'intersect' ? '三轨交集' : (strategy === 'combo' ? '双轨共振' : '极寒单轨');
-                    showToast(`🤖 AI 寻优完成：已锁定【${sName} · ${testLen}期】`, 'success');
-                }, 150);
             }
 
             let start = SEQ.length - testLen;
@@ -2089,19 +2759,20 @@
 
             const getRate = (hits) => ((hits / actualTestLen) * 100).toFixed(1);
 
+            // ===== 策略命名重构 =====
             let renderList = [
-                { title: "高危生肖剥离", val: nextKZ, stats: stats.kz, isF5: false, isF10: false, isInt: false },
-                { title: "高危头数剥离", val: nextKHead, stats: stats.khead, isF5: false, isF10: false, isInt: false },
-                { title: "冷门尾数剥离", val: nextKT.map(t=>t+"尾"), stats: stats.kt, isF5: false, isF10: false, isInt: false },
-                { title: "变异半波剥离", val: nextKHalf, stats: stats.khalf, isF5: false, isF10: false, isInt: false },
-                { title: "高危合数剥离", val: nextKSum, stats: stats.ksum, isF5: false, isF10: false, isInt: false },
-                { title: "高危门数剥离", val: nextKDoor, stats: stats.kdoor, isF5: false, isF10: false, isInt: false },
-                { title: "高危段位剥离", val: nextKSeg, stats: stats.kseg, isF5: false, isF10: false, isInt: false },
-                { title: "高危合尾剥离", val: nextKTailSum, stats: stats.ktailsum, isF5: false, isF10: false, isInt: false },
-                { title: "头数单双剥离", val: nextKHeadParity, stats: stats.kheadparity, isF5: false, isF10: false, isInt: false },
-                { title: "五行属性剥离", val: nextKWuXing, stats: stats.kwuxing, isF5: false, isF10: false, isInt: false },
-                { title: "精准号码剥离", val: nextKN5, stats: stats.kn5, isF5: true, isF10: false, isInt: true },
-                { title: "重火力覆盖", val: nextKN10, stats: stats.kn10, isF5: false, isF10: true, isInt: true }
+                { title: "杀肖策略", val: nextKZ, stats: stats.kz, isF5: false, isF10: false, isInt: false },
+                { title: "杀头策略", val: nextKHead, stats: stats.khead, isF5: false, isF10: false, isInt: false },
+                { title: "杀尾策略", val: nextKT.map(t=>t+"尾"), stats: stats.kt, isF5: false, isF10: false, isInt: false },
+                { title: "杀半波策略", val: nextKHalf, stats: stats.khalf, isF5: false, isF10: false, isInt: false },
+                { title: "杀合数策略", val: nextKSum, stats: stats.ksum, isF5: false, isF10: false, isInt: false },
+                { title: "杀一门策略", val: nextKDoor, stats: stats.kdoor, isF5: false, isF10: false, isInt: false },
+                { title: "杀段位策略", val: nextKSeg, stats: stats.kseg, isF5: false, isF10: false, isInt: false },
+                { title: "杀合尾策略", val: nextKTailSum, stats: stats.ktailsum, isF5: false, isF10: false, isInt: false },
+                { title: "杀头单双策略", val: nextKHeadParity, stats: stats.kheadparity, isF5: false, isF10: false, isInt: false },
+                { title: "杀五行策略", val: nextKWuXing, stats: stats.kwuxing, isF5: false, isF10: false, isInt: false },
+                { title: "杀五码策略", val: nextKN5, stats: stats.kn5, isF5: true, isF10: false, isInt: true },
+                { title: "杀十码策略", val: nextKN10, stats: stats.kn10, isF5: false, isF10: true, isInt: true }
             ];
 
             renderList.sort((a, b) => parseFloat(getRate(b.stats.hits)) - parseFloat(getRate(a.stats.hits)));
@@ -2119,9 +2790,6 @@
 
             let sName = strategy === 'intersect' ? '三轨交集' : (strategy === 'combo' ? '双轨共振' : '极寒单轨');
             let strategyName = `${sName} ${testLen}期`;
-            if (isAutoTriggered) {
-                strategyName = `AI智能寻优 (${sName} ${testLen}期)`;
-            }
 
             currentReportData = {
                 period: nextPeriodNum,
@@ -2132,7 +2800,7 @@
                 locked: locked,
                 strategyName: strategyName,
                 sName: sName,
-                isAuto: isAutoTriggered,
+                isAuto: false,
                 strategy: strategy,
                 paramLen: testLen
             };
@@ -2142,10 +2810,10 @@
             const killList = document.getElementById('killList');
 
             if (locked) {
-                detailList.classList.add('vip-blur');
+                killList.classList.add('vip-blur');
                 overlay.classList.add('show');
             } else {
-                detailList.classList.remove('vip-blur');
+                killList.classList.remove('vip-blur');
                 overlay.classList.remove('show');
             }
 
@@ -2161,7 +2829,7 @@
                 if(item.isF5) countLabel = "杀5码";
                 if(item.isF10) countLabel = "杀10码";
 
-                let rateColor = rate >= 90 ? 'var(--success)' : (rate >= 80 ? 'var(--accent)' : 'var(--danger)');
+                let rateColor = rate >= 90 ? 'var(--neon)' : (rate >= 80 ? 'var(--amber)' : 'var(--red)');
                 let badge = (item.isInt && strategy === 'intersect') ? '<span class="intersect-badge">三轨交集</span>' : '';
 
                 const smallTextClass = item.val.length >= 4 ? 'small-text' : '';
@@ -2176,7 +2844,7 @@
                         <div class="kill-title">
                             <span class="rank-dot"></span>
                             ${item.title}
-                            <span style="color:var(--dim);font-weight:500;font-size:11px;">· ${countLabel}</span>
+                            <span style="color:var(--dim);font-weight:500;font-size:10px;font-family:var(--mono);">· ${countLabel}</span>
                             ${badge}
                         </div>
                         <div class="kill-stat">
@@ -2219,10 +2887,19 @@
             });
         }
 
-        window.onload = () => {
+        window.onload = async () => {
             initVIPUI();
             initCardCountPills();
-            startScan();
+
+            // 首次加载：静默拉数据 + 渲染（不弹窗）
+            try {
+                await loadData();
+                renderLatestResult();
+                renderDashboard();
+            } catch (e) {
+                console.error('初始加载失败:', e);
+                showToast('❌ 初始数据加载失败', 'error');
+            }
         };
     </script>
 </body>
